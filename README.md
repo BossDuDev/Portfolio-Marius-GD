@@ -1,4 +1,4 @@
-information importante : Un grande partie du code à été réalisé par Claude IA ... j'avais pas le time (et flm un peu aussi)
+information importante : Uns grande partie du code à été réalisé par Claude IA ... j'avais pas le time (et flm un peu aussi)
 
 # Mettre à jour le portfolio
 
