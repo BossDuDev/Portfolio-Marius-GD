@@ -109,11 +109,15 @@ valides.sort((a, b) => b.date.localeCompare(a.date)).forEach((p, i) => {
   v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
-  if (an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
-  if (i === 0) el.insertAdjacentHTML("beforeend", '<span class="note">tout frais</span>');
+  if (i && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
+  if (i === 0) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length}, ${an}</span></p>`);
   if (annees > 5) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
-  galerie.append(el);
+  (i ? galerie : $("#affiche")).append(el);
+  if (i) el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
 });
+
+const annees = valides.map(p => p.date.slice(0, 4)).sort();
+if (annees.length) $("#compte").textContent = `${annees.length} film${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
 
 /* ---------- aperçu au survol : la miniature se met à vivre (muette) ---------- */
 let apercuActif = null;
