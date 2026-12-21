@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mes projets vidéo : Marius Giraud Delaplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Gochi+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>mes projets vidéo :</h1>
+    <p class="nom">Marius Giraud Delaplace</p>
+    <p class="mot">(les vieux sont en bas.<br>je les assume moyen.)</p>
+  </header>
+
+  <main id="galerie"></main>
+
+  <dialog id="visionneuse" aria-label="Lecture du projet">
+    <button id="retour" aria-label="Retour à la galerie">
+      <svg viewBox="0 0 60 40"><path d="M56 22C41 18 25 21 7 20M20 6C16 12 11 17 5 20c7 4 12 8 16 15"/></svg>
+    </button>
+    <div id="ecran"></div>
+    <p id="legende"></p>
+  </dialog>
+
+  <script src="projets.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

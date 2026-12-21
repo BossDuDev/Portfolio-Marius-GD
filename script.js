@@ -1,0 +1,281 @@
+const $ = s => document.querySelector(s);
+const galerie = $("#galerie"), dlg = $("#visionneuse"), ecran = $("#ecran");
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* hasard reproductible : chaque projet garde toujours les mêmes toiles */
+function hasard(graine) {
+  return () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+}
+
+/* ---------- images de démonstration (t = 0 : la miniature) ---------- */
+function dessine(cv, p, t) {
+  const c = cv.getContext("2d"), [a, b] = p.demo || ["#4a5548", "#d8d4c2"], r = hasard(p.graine);
+  c.fillStyle = a; c.fillRect(0, 0, 640, 360);
+  c.fillStyle = b;
+  c.beginPath(); c.arc(130 + r() * 380 + Math.sin(t) * 40, 70 + r() * 80, 30 + r() * 55, 0, 7); c.fill();
+  c.fillStyle = "#14120e";
+  c.beginPath(); c.moveTo(0, 360);
+  for (let x = 0; x <= 640; x += 80) c.lineTo(x, 220 + r() * 90);
+  c.lineTo(640, 360); c.fill();
+  const x = (150 + r() * 300 + t * 35) % 700;           // la silhouette qui marche
+  c.fillRect(x, 195, 26, 85);
+  c.beginPath(); c.arc(x + 13, 176, 19, 0, 7); c.fill();
+  c.fillStyle = "rgba(255,255,255,.13)";                 // grain
+  for (let i = 0; i < 900; i++) c.fillRect(r() * 640, (r() * 360 + t * 90) % 360, 2, 2);
+}
+function toileDemo(p) {
+  const cv = document.createElement("canvas");
+  cv.width = 640; cv.height = 360; dessine(cv, p, 0);
+  return cv;
+}
+
+/* ---------- miniature ---------- */
+function miniature(p, sansImage) {
+  const src = !sansImage && (p.miniature || (p.youtube && `https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg`));
+  if (src) {
+    const img = Object.assign(new Image(), { src, alt: "" });
+    img.onerror = () => { console.warn("Miniature introuvable : " + src); img.replaceWith(miniature(p, true)); };
+    return img;
+  }
+  if (p.video) return Object.assign(document.createElement("video"),
+    { src: p.video + "#t=0.001", preload: "metadata", muted: true, playsInline: true });
+  return toileDemo(p);
+}
+
+/* ---------- toiles d'araignée : age va de 0 (propre) à 1 (oublié) ---------- */
+function toiles(age, graine) {
+  if (!age) return "";
+  const r = hasard(graine + 7);
+  const coins = [[0, 0, 1, 1], [320, 0, -1, 1], [320, 180, -1, -1], [0, 180, 1, -1]];
+  const trait = (d, l, o) => `<path d="${d}" stroke-width="${l}" opacity="${o}"/>`;
+  let s = "";
+  const nb = Math.min(4, Math.ceil(age * 4.4));
+  for (let k = 0; k < nb; k++) {
+    const [x, y, sx, sy] = coins[(k * 2 + graine + (k > 1)) % 4];
+    const taille = (24 + age * 66) * (k ? .55 + r() * .35 : 1);
+    const fils = [0, 1, 2, 3, 4].map(i => {
+      const ang = i / 4 * Math.PI / 2, l = taille * (.85 + r() * .4);
+      return [Math.cos(ang) * l * sx, Math.sin(ang) * l * sy];
+    });
+    s += `<g class="coin" style="transform-origin:${x}px ${y}px">`;
+    fils.forEach(f => s += trait(`M${x} ${y}l${f[0]} ${f[1]}`, .7, .8));
+    for (let n = .25; n < 1; n += .25 - age * .09) {
+      let d = `M${x + fils[0][0] * n} ${y + fils[0][1] * n}`;
+      for (let i = 1; i < 5; i++) {
+        const [a, b] = [fils[i - 1], fils[i]];
+        d += `Q${x + (a[0] + b[0]) * n * .39} ${y + (a[1] + b[1]) * n * .39} ${x + b[0] * n} ${y + b[1] * n}`;
+      }
+      s += trait(d, .55, .75);
+    }
+    s += '</g>';
+  }
+  if (age > .6) {       // fils qui pendent le long des bords
+    for (let i = 0; i < age * 9; i++) {
+      const x = 15 + r() * 250, l = 25 + r() * 50, bas = i % 2 ? 180 : 0, sens = bas ? -1 : 1;
+      s += trait(`M${x} ${bas}q${l / 2} ${sens * (8 + r() * 18)} ${l} 0`, .5, .7);
+    }
+  }
+  if (age > .85) s +=
+    '<g class="araignee"><path d="M270 -40v88" stroke-width=".5"/><g stroke="#14120e" stroke-width="1.2"><ellipse cx="270" cy="52" rx="3" ry="4" fill="#14120e"/><path d="M263 47l7 5 7-5M261 53h18M263 60l7-7 7 7"/></g></g>';
+  return `<svg class="toiles" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- galerie, du plus récent au plus ancien ---------- */
+let anneeAvant;
+const valides = PROJETS.flatMap(p => {
+  const m = String(p.date).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) { console.warn("Date invalide, projet ignoré : " + p.titre); return []; }
+  return [Object.assign(p, { date: `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` })];
+});
+valides.sort((a, b) => b.date.localeCompare(a.date)).forEach((p, i) => {
+  p.graine = [...p.titre].reduce((n, c) => n + c.charCodeAt(0), 1);
+  const annees = (Date.now() - new Date(p.date)) / 31557600000;
+  const age = Math.max(0, Math.min(1, (annees - .5) / 5.5));   // toiles dès 6 mois, maximum à 6 ans
+
+  const teintes = ["#d6331f", "#e8b21e", "#2f7d5b", "#e2739b", "#3b63a8"];   // une couleur par année
+  const el = document.createElement("article");
+  el.className = "projet";
+  el.style.cssText = `--r:${[0, 0, -1.3, 0, .6, 0, 0][i % 7]}deg;--teinte:${teintes[new Date(p.date).getFullYear() % 5]};--age:${age}`;
+  el.innerHTML = `<button class="vignette"></button><div class="etiquette"><h2></h2><time datetime="${p.date}"></time><p></p></div>`;
+  el.querySelector("h2").textContent = p.titre;
+  el.querySelector("p").textContent = p.description || "";
+  el.querySelector("time").textContent = new Date(p.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/^1 /, "1er ");
+  if (p.categorie) el.querySelector("time").append(", " + p.categorie);
+  const v = el.querySelector("button");
+  v.setAttribute("aria-label", "Lire " + p.titre);
+  v.append(miniature(p));
+  v.insertAdjacentHTML("beforeend", toiles(age, p.graine));
+  v.onclick = () => ouvrir(p, v);
+  v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
+  v.onpointerleave = stopApercu;
+  const an = p.date.slice(0, 4);
+  if (an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
+  if (i === 0) el.insertAdjacentHTML("beforeend", '<span class="note">tout frais</span>');
+  if (annees > 5) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
+  galerie.append(el);
+});
+
+/* ---------- aperçu au survol : la miniature se met à vivre (muette) ---------- */
+let apercuActif = null;
+function apercu(p, v) {
+  stopApercu();
+  if (calme || actif) return;
+  const m = v.firstElementChild, a = apercuActif = { m, p, t: 0 };
+  if (m.tagName === "IMG" && p.video) {
+    a.film = Object.assign(document.createElement("video"), { src: p.video, muted: true, loop: true, playsInline: true, className: "film" });
+    m.after(a.film);
+    a.film.play().catch(() => {});
+  } else if (m.tagName === "VIDEO") m.play().catch(() => {});
+  else if (m.tagName === "CANVAS") {
+    const debut = performance.now();
+    const image = n => { a.t = Math.max(0, n - debut) / 1000; dessine(m, p, a.t); a.id = requestAnimationFrame(image); };
+    a.id = requestAnimationFrame(image);
+  }
+}
+function stopApercu() {
+  if (!apercuActif) return;
+  const { m, p, id, film } = apercuActif;
+  film?.remove();
+  cancelAnimationFrame(id);
+  if (m.tagName === "VIDEO") { m.pause(); m.currentTime = .001; }
+  else if (m.tagName === "CANVAS") dessine(m, p, 0);
+  apercuActif = null;
+}
+
+/* ---------- ouverture / fermeture ---------- */
+let actif = null, boucle = 0;
+history.scrollRestoration = "manual";
+
+/* photo instantanée de ce qui est à l'écran : aucun rechargement, donc aucun saut */
+function cliche(m) {
+  const w = m?.videoWidth || m?.naturalWidth || (m?.tagName === "CANVAS" && m.width);
+  if (!w || (m.tagName === "VIDEO" && m.readyState < 2)) return null;
+  const cv = Object.assign(document.createElement("canvas"), { width: w, height: m.videoHeight || m.naturalHeight || m.height });
+  cv.getContext("2d").drawImage(m, 0, 0);
+  return cv;
+}
+/* place le lecteur à sa taille finale ; l'animation ne fait ensuite que des transform */
+function placer() {
+  const l = dlg.clientWidth, h = dlg.clientHeight;
+  const court = h < 500;
+  const w = Math.min(court ? l - 140 : l * .96, (h - (court ? 16 : 128)) * 16 / 9), ht = w * 9 / 16;
+  Object.assign(ecran.style, { width: w + "px", height: ht + "px", left: (l - w) / 2 + "px", top: (h - ht) / 2 + "px" });
+}
+/* la transformation qui superpose exactement le lecteur à la miniature (inclinaison comprise) */
+function versVignette(v) {
+  const r = v.getBoundingClientRect(), e = ecran.style;
+  const m = new DOMMatrix(getComputedStyle(v.closest(".projet")).transform);
+  const dx = r.left + r.width / 2 - parseFloat(e.left) - parseFloat(e.width) / 2;
+  const dy = r.top + r.height / 2 - parseFloat(e.top) - parseFloat(e.height) / 2;
+  return `translate(${dx}px,${dy}px) rotate(${Math.atan2(m.b, m.a)}rad) scale(${v.offsetWidth / parseFloat(e.width)})`;
+}
+const duree = ms => calme ? 1 : ms;
+const fondu = (el, de, a, ms, delai = 0) =>
+  el.animate({ opacity: [de, a] }, { duration: duree(ms), delay: calme ? 0 : delai, fill: "both" });
+
+async function ouvrir(p, v) {
+  if (actif) return;
+  const vu = apercuActif;
+  const image = cliche(v.firstElementChild) || miniature(p);
+  const t = vu?.p === p ? vu.t : 0, filtre = getComputedStyle(v.firstElementChild).filter;
+  stopApercu();
+  const moi = actif = { p, v, y: scrollY, filtre };
+  history.pushState({ video: true }, "");
+  ecran.replaceChildren(image);
+  $("#legende").textContent = p.titre;
+  document.documentElement.style.overflow = "hidden";
+  dlg.showModal();
+  placer();
+  const depart = versVignette(v);
+  const toile = v.querySelector(".toiles")?.cloneNode(true);
+  if (toile) {                      // entrer dans le projet balaie la poussière
+    const bord = 14 * parseFloat(ecran.style.width) / v.offsetWidth;
+    Object.assign(toile.style, { inset: -bord + "px", width: `calc(100% + ${2 * bord}px)`, height: `calc(100% + ${2 * bord}px)` });
+    ecran.append(toile);
+    toile.animate({ opacity: [1, 0], transform: ["scale(1)", "scale(1.14)"] },
+      { duration: duree(520), delay: calme ? 0 : 120, easing: "ease-in", fill: "forwards" }).onfinish = () => toile.remove();
+  }
+  v.style.visibility = "hidden";    // la miniature "quitte" son boîtier
+  dlg.classList.add("ouverte");
+  moi.anim = ecran.animate({ transform: [depart, "none"], filter: [filtre, "none"] },
+    { duration: duree(720), easing: "cubic-bezier(.65,0,.15,1)" });
+  try { await moi.anim.finished; } catch { return; }
+  if (actif === moi && !moi.ferme) lancer(p, image, t);
+}
+
+function message(texte) {
+  ecran.append(Object.assign(document.createElement("p"), { className: "panne", textContent: texte }));
+}
+function lancer(p, image, t) {
+  const reveler = () => fondu(image, 1, 0, 350).finished.then(() => image.remove());
+  if (p.youtube) {
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&playsinline=1&rel=0`;
+    f.allow = "autoplay; fullscreen; encrypted-media"; f.title = p.titre;
+    f.onload = reveler;
+    image.style.pointerEvents = "none";
+    ecran.prepend(f);
+  } else if (p.video) {
+    const v = document.createElement("video");
+    Object.assign(v, { src: p.video, controls: true, playsInline: true });
+    image.style.pointerEvents = "none";
+    ecran.prepend(v);
+    v.addEventListener("error", () => message("Vidéo introuvable ou illisible : " + p.video));
+    v.addEventListener("playing", reveler, { once: true });
+    v.play().catch(reveler);
+  } else if (!p.demo) {
+    message("Vidéo pas encore en ligne.");
+  } else {
+    let avant, pause = false;
+    image.onclick = () => pause = !pause;
+    const suite = n => {
+      if (!pause && avant) t += (n - avant) / 1000;
+      avant = n;
+      dessine(image, p, t);
+      boucle = requestAnimationFrame(suite);
+    };
+    boucle = requestAnimationFrame(suite);
+  }
+}
+
+async function fermer() {
+  if (!actif || actif.ferme) return;
+  const moi = actif, { p, v } = moi;
+  moi.ferme = true;
+  cancelAnimationFrame(boucle);
+  const ici = getComputedStyle(ecran).transform;       // marche aussi si on ferme en plein élan
+  moi.anim.cancel();
+  const lu = ecran.querySelector("video") || ecran.querySelector("canvas");
+  const dernier = cliche(lu), premier = cliche(v.firstElementChild) || miniature(p);
+  ecran.replaceChildren(...[dernier, premier].filter(Boolean));
+  if (dernier) fondu(premier, 0, 1, 450);              // la première image revient en fondu
+  dlg.classList.remove("ouverte");
+  scrollTo({ top: moi.y, behavior: "instant" });
+  if (moi.redim) v.scrollIntoView({ block: "nearest", behavior: "instant" });
+  const retour = ecran.animate({ transform: [ici, versVignette(v)], filter: ["none", moi.filtre] },
+    { duration: duree(580), easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" });
+  await retour.finished;
+  v.style.visibility = "";
+  const toile = v.querySelector(".toiles");
+  if (toile) fondu(toile, 0, 1, 1600, 150);            // la poussière se redépose
+  const y = scrollY;
+  dlg.close();
+  retour.cancel();
+  ecran.replaceChildren();
+  document.documentElement.style.overflow = "";
+  v.focus({ preventScroll: true });
+  scrollTo({ top: y, behavior: "instant" });
+  actif = null;
+}
+
+let retourDemande = false;
+function demandeRetour() {
+  if (!actif || actif.ferme || retourDemande) return;
+  if (history.state?.video) { retourDemande = true; history.back(); } else fermer();
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && actif) { e.preventDefault(); demandeRetour(); } });
+dlg.addEventListener("close", demandeRetour);
+$("#retour").onclick = demandeRetour;
+dlg.addEventListener("cancel", e => { e.preventDefault(); demandeRetour(); });
+addEventListener("popstate", () => { retourDemande = false; fermer(); });
+addEventListener("resize", () => { if (actif && !actif.ferme) { actif.redim = true; actif.anim.finish(); placer(); } });
