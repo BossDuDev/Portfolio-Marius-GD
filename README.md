@@ -1,3 +1,5 @@
+information importante : Un grande partie du code à été réalisé par Claude IA ... j'avais pas le time (et flm un peu aussi)
+
 # Mettre à jour le portfolio
 
     index.html, style.css, script.js   le site (pas besoin d'y toucher)
