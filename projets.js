@@ -59,5 +59,12 @@ const PROJETS = [
     youtube:"kPe947msqog",
     date: "2026-10-05",
     vertical: true
+  },
+  {
+    titre: "incrustation ratée d'un vaisseau dans le ciel",
+    categorie: "VFX",
+    description: "J'ai fais un petit traking du ciel de ma chambre, mais la qualitée de la vidéo et très mauvaise ...",
+    date :"2026-10-06",
+    youtube:"dXY3VqWxAHo"
   }
 ];
