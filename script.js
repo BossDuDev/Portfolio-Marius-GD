@@ -358,3 +358,21 @@ if (boutonContact) {
   document.addEventListener("click", e => { if (!e.target.closest(".contact")) basculer(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") basculer(false); });
 }
+
+/* un clic sur le numéro le copie dans le presse-papier (le lien WhatsApp ne change pas) */
+const numero = $('#bulle a[href^="tel:"]');
+if (numero) {
+  const texte = numero.textContent;
+  let retourTexte;
+  numero.addEventListener("click", async e => {
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(texte);
+      numero.textContent = "numéro copié ✓";
+    } catch {
+      numero.textContent = texte + " (copie impossible)";
+    }
+    clearTimeout(retourTexte);
+    retourTexte = setTimeout(() => numero.textContent = texte, 1800);
+  });
+}
