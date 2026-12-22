@@ -1,5 +1,3 @@
-information importante : Uns grande partie du code à été réalisé par Claude IA ... j'avais pas le time (et flm un peu aussi)
-
 # Mettre à jour le portfolio
 
     index.html, style.css, script.js   le site (pas besoin d'y toucher)
@@ -52,3 +50,7 @@ Attends une à deux minutes et recharge la page.
 - Une date mal écrite fait ignorer le projet : respecte `AAAA-MM-JJ`.
 - Sans `video`, `youtube` ni `demo`, le lecteur affiche « Vidéo pas encore en ligne ».
 - Les vidéos YouTube se testent sur le site publié, pas en ouvrant `index.html` depuis l'ordinateur.
+
+## Choisir le film à la une
+Ajoute `une: true,` au projet voulu et laisse `une: false,` sur les autres.
+Si aucun n'est à `true`, c'est le plus récent. S'il y en a plusieurs, c'est le plus récent d'entre eux.
