@@ -11,7 +11,7 @@ const PROJETS = [
   {
     titre: 'Remix du générique de la musique "Emoticon" de Yvnnis',
     date: "2026-10-05",
-    description: "J'ai pris le clip de la musique (disponible sur YouTube) pour réagencer les plans, ajouter de effets, modifier la colorimetrie, ect ...",
+    description: "J’ai pris le clip de la musique (disponible sur YouTube) pour réagencer les plans, ajouter des effets, modifier la colorimétrie, etc.",
     categorie: "remix",
     une: false,
     youtube: "D2UUetQ2AQ8"
