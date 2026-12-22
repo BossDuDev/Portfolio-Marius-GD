@@ -67,5 +67,11 @@ const PROJETS = [
     date :"2026-10-06",
     youtube:"dXY3VqWxAHo",
     vertical: true
+  },
+  {
+    titre: "Concour collège durable Yveline",
+    decription: "Vidéo de présentation des actions écologiques de mon ancien collège, Pierre de Nolhac, qui a remporté le prix du collège le plus durable des Yvelines grâce à cette vidéo.(j'ai fais ça en 6eme donc, bon ... c pas ouf)",
+    youtube:"pQKCBZdjvI4",
+    date: "2023-04-21",
   }
 ];
