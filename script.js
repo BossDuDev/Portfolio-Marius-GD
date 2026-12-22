@@ -108,14 +108,15 @@ valides.forEach((p, i) => {
   const v = el.querySelector("button");
   v.setAttribute("aria-label", "Lire " + p.titre);
   v.append(miniature(p));
-  v.insertAdjacentHTML("beforeend", toiles(age, p.graine));
+  v.insertAdjacentHTML("beforeend", toiles(p === vedette ? 0 : age, p.graine));
+  if (p === vedette) el.style.setProperty("--age", 0);   // ni image jaunie
   v.onclick = () => ouvrir(p, v);
   v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
   if (p !== vedette && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
   if (p === vedette) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length - i}, ${an}</span></p>`);
-  if (annees > 5) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
+  if (annees > 5 && p !== vedette) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
   (p === vedette ? $("#affiche") : galerie).append(el);
   if (p !== vedette) el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
 });
