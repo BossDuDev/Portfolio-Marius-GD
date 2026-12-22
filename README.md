@@ -33,6 +33,8 @@
 | `video` | À la place de `youtube` : `"videos/mon-film.mp4"` (MP4 H.264 et AAC, 100 Mo maximum). |
 | `une` | `true` : mis à la une (et toujours visible dans le catalogue). Sinon, c'est le plus récent. |
 | `favori` | `true` : étiquette « coup de cœur » dans le catalogue. |
+| `nul` | `true` : étiquette « nul ». |
+| `first` | `true` : étiquette « ma première vidéo ». |
 | `vertical` | `true` pour un Short ou une vidéo verticale (automatique avec un lien `/shorts/`). |
 | `demo` | Couleurs de l'animation factice. Inutile avec une vraie vidéo. |
 
@@ -51,4 +53,4 @@ Dans `index.html`, remplace `TON-PSEUDO` et `NOM-DU-DEPOT`.
 - Un champ sans effet : vérifie son orthographe (`description`, pas `desciption`).
 - Image absente : nom exact, majuscules et extension comprises. Évite les espaces.
 - YouTube ne se lance pas en local : teste sur le site en ligne.
-- Les toiles d'araignée apparaissent toutes seules après 6 mois.
+- Les toiles d'araignée apparaissent toutes seules après 6 mois et sont complètes à 3 ans.
