@@ -25,6 +25,7 @@ const PROJETS = [
     youtube: "pDQya2fw1IU",
     une: false,
     vertical: true,
+    categorie: "VFX",
     miniature: "miniatures/steve.jpeg"
   }
 ];
