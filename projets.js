@@ -57,6 +57,7 @@ const PROJETS = [
     description:"Le titre dit tout",
     categorie: "comparaison",
     youtube:"kPe947msqog",
-    date: "2026-10-05"
+    date: "2026-10-05",
+    vertical: true
   }
 ];
