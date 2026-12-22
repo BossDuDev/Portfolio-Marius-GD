@@ -28,5 +28,11 @@ const PROJETS = [
     vertical: true,
     categorie: "VFX",
     miniature: "miniatures/steve.jpeg"
+  },
+  {
+    titre: "Montage rapide d'un sortie sur Paris",
+    description: 'Equivalent en musique de la vidéo "sortie Paris entre potes"',
+    categorie: "sortie",
+    youtube: "YYBPsB5RuCw"
   }
 ];
