@@ -13,6 +13,7 @@ const PROJETS = [
     date: "2026-10-05",
     description: "J’ai pris le clip de la musique (disponible sur YouTube) pour réagencer les plans, ajouter des effets, modifier la colorimétrie, etc.",
     categorie: "remix",
+    mignature: "miniatures/emoticon.jpeg",
     une: false,
     youtube: "D2UUetQ2AQ8"
   }
