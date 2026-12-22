@@ -35,5 +35,13 @@ const PROJETS = [
     categorie: "sortie",
     youtube: "YYBPsB5RuCw",
     date: "2026-11-28"
+  },
+  {
+    titre: "Sortie sur la petite ceinture",
+    description : "Oui, encore ça, j'ai fais beaucoup trop de vidéo sur çà ...",
+    categorie: "sortie",
+    youtube: "ZrXNPMiR8YA",
+    date: "2026-12-13",
+    vertical: true
   }
 ];
