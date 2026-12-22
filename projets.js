@@ -51,5 +51,11 @@ const PROJETS = [
     youtube: "AT1TGCqBXhM",
     categorie: "BackGround",
     date: "2026-01-24"
+  },
+  {
+    titre:"",
+    description:"",
+    categorie: "comparaison",
+    youtube:"kPe947msqog"
   }
 ];
