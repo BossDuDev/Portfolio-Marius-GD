@@ -126,7 +126,7 @@ function carte(p, i, enTete) {
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
   if (!enTete && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
-  if (enTete) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length - i}, ${an}</span></p>`);
+  if (enTete) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>vidéo$n° ${valides.length - i}, ${an}</span></p>`);
   if (annees > 5 && !enTete) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
   if (!enTete) {
     const marques = [p === vedette && ["une", "vidéo à la une"], (p.favori || p.favorit) && ["favori", "★ coup de cœur"]].filter(Boolean);
