@@ -53,8 +53,8 @@ const PROJETS = [
     date: "2026-01-24"
   },
   {
-    titre:"",
-    description:"",
+    titre:'Comparaison avec mon remix du clip "Emoticon"',
+    description:"Le titre dit tout",
     categorie: "comparaison",
     youtube:"kPe947msqog"
   }
