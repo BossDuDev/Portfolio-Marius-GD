@@ -43,5 +43,11 @@ const PROJETS = [
     youtube: "ZrXNPMiR8YA",
     date: "2026-12-13",
     vertical: true
+  },
+  {
+    titre:"Background de la réalisation de l'incrustation du droide",
+    description: "Arrire plan du traking 3D réaliser dans blender pour incruster le model 3D d'un droide (que je n'ai pas réaliser moi même)",
+    favori: true,
+    youtube:"AT1TGCqBXhM"
   }
 ];
