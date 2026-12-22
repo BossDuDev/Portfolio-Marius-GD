@@ -16,6 +16,7 @@ const PROJETS = [
     miniature: "miniatures/emoticon.jpeg",
     une: false,
     favori: true,
+    vertical: true,
     youtube: "D2UUetQ2AQ8"
   },
   {
