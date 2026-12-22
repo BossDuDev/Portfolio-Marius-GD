@@ -7,5 +7,13 @@ const PROJETS = [
     miniature: "miniatures/paris rails.jpeg",
     une: true,
     youtube: "p1UAbTN4-K0"
+  },
+  {
+    titre: 'Remix du générique de la musique "Emoticon" de Yvnnis',
+    date: "2026-10-05",
+    description: "J'ai pris le clip de la musique (disponible sur YouTube) pour réagencer les plans, ajouter de effets, modifier la colorimetrie, ect ...",
+    categorie: "remix",
+    une: false,
+    youtube: "D2UUetQ2AQ8"
   }
 ];
