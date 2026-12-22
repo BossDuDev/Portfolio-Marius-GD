@@ -15,6 +15,7 @@ const PROJETS = [
     categorie: "remix",
     miniature: "miniatures/emoticon.jpeg",
     une: false,
+    favori: true,
     youtube: "D2UUetQ2AQ8"
   },
   {
