@@ -22,6 +22,7 @@ const PROJETS = [
     date: "2026-10-07",
     desciption: "J’ai effectué un tracking de mon mur dans le logiciel DaVinci Resolve afin d’y incruster l’image du poisson Steve, en utilisant un effet de fusion pour rendre le résultat plus réaliste.",
     youtube: "pDQya2fw1IU?si=QyR4NkSHCjdJ707r",
-    une: false
+    une: false,
+    miniature: "miniatures/steve.jpeg"
   }
 ];
