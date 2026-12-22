@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <!-- sécurité : n'autorise que ce dont le site a besoin -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>mes projets vidéo : Marius Giraud Delaplace</title>
 
@@ -15,8 +18,8 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="mes projets vidéo : Marius Giraud Delaplace">
   <meta property="og:description" content="Les projets vidéo de Marius Giraud Delaplace.">
-  <meta property="og:url" content="https://bossdudev.github.io/Portfolio-Marius-GD/">
-  <meta property="og:image" content="https://bossdudev.github.io/Portfolio-Marius-GD/og.png">
+  <meta property="og:url" content="https://TON-PSEUDO.github.io/NOM-DU-DEPOT/">
+  <meta property="og:image" content="https://TON-PSEUDO.github.io/NOM-DU-DEPOT/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,10 +31,10 @@
 <body>
   <header class="hero">
     <div class="edito">
+      <p class="etiq">zéro IA dans mes vidéos. même pas un tout petit peu.</p>
       <h1><span>mes</span> <em>projets</em> <span>vidéo :</span></h1>
       <p class="intro">Je fais un peu de tout et n’importe quoi&nbsp;, c'est le bazar... Les vidéos les plus vieilles, franchement, ne prenez pas la peine de les regarder, elles sont trop honteuses.</p>
-      <p class="signature">Marius Giraud Delaplace
-        <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C70 5 190 3 292 9C230 11 150 16 96 22"/></svg></p>
+      <p class="signature">Marius Giraud Delaplace</p>
     </div>
     <div id="affiche"><p class="fleche">le petit dernier ↓</p></div>
   </header>
