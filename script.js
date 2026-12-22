@@ -139,7 +139,7 @@ if (vedette) $("#affiche").append(carte(vedette, valides.indexOf(vedette), true)
 valides.forEach((p, i) => galerie.append(carte(p, i, false)));
 
 const annees = valides.map(p => p.date.slice(0, 4)).sort();
-if (annees.length) $("#compte").textContent = `${annees.length} film${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
+if (annees.length) $("#compte").textContent = `${annees.length} video${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
 
 /* ---------- aperçu au survol : la miniature se met à vivre (muette) ---------- */
 let apercuActif = null;
