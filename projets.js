@@ -74,5 +74,13 @@ const PROJETS = [
     youtube:"pQKCBZdjvI4",
     date: "2023-04-21",
     miniature: "miniatures/nolhac.png"
+  },
+  {
+    titre:"Trou noir ...",
+    description:"Trou noir réalisé dans blender, à l'aide d'une grande quantitée de node texture, pour réussire à réaliser cette effet.",
+    categorie:"VFX",
+    date:"2026-10-26",
+    favori:true,
+    youtube:"2s9Q-hJNSZ4",
   }
 ];
