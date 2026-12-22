@@ -87,7 +87,11 @@ const valides = PROJETS.flatMap(p => {
   if (!m) { console.warn("Date invalide, projet ignoré : " + p.titre); return []; }
   return [Object.assign(p, { date: `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` })];
 });
-valides.sort((a, b) => b.date.localeCompare(a.date)).forEach((p, i) => {
+valides.sort((a, b) => b.date.localeCompare(a.date));
+// à la une : le projet marqué une: true (le plus récent s'il y en a plusieurs ou aucun)
+const vedette = valides.find(p => p.une === true) || valides[0];
+if (vedette && vedette !== valides[0]) $(".fleche").textContent = "à voir ↓";
+valides.forEach((p, i) => {
   p.graine = [...p.titre].reduce((n, c) => n + c.charCodeAt(0), 1);
   const annees = (Date.now() - new Date(p.date)) / 31557600000;
   const age = Math.max(0, Math.min(1, (annees - .5) / 5.5));   // toiles dès 6 mois, maximum à 6 ans
@@ -109,11 +113,11 @@ valides.sort((a, b) => b.date.localeCompare(a.date)).forEach((p, i) => {
   v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
-  if (i && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
-  if (i === 0) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length}, ${an}</span></p>`);
+  if (p !== vedette && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
+  if (p === vedette) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length - i}, ${an}</span></p>`);
   if (annees > 5) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
-  (i ? galerie : $("#affiche")).append(el);
-  if (i) el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
+  (p === vedette ? $("#affiche") : galerie).append(el);
+  if (p !== vedette) el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
 });
 
 const annees = valides.map(p => p.date.slice(0, 4)).sort();
