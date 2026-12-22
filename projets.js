@@ -20,7 +20,7 @@ const PROJETS = [
   {
     titre: "Incrustation du poisson steve sur mon mur",
     date: "2026-10-07",
-    desciption: "j'ai fais un traking de mon mur dans le logiciel davinci, pour incruster cette image du poisson steve, avec un effet de mélange pour que ça sois plus réaliste.",
+    desciption: "J’ai effectué un tracking de mon mur dans le logiciel DaVinci Resolve afin d’y incruster l’image du poisson Steve, en utilisant un effet de fusion pour rendre le résultat plus réaliste.",
     youtube: "pDQya2fw1IU?si=QyR4NkSHCjdJ707r",
     une: false
   }
