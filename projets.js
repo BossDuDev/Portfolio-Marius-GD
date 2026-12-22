@@ -1,11 +1,3 @@
-/* TOUS TES PROJETS SONT ICI. Mode d'emploi détaillé : LISEZMOI.md
-   titre, date (AAAA-MM-JJ) : obligatoires. Tout le reste peut rester vide ("") ou être supprimé.
-   miniature : "miniatures/nom.jpg"  (vide = première image de la vidéo)
-   video     : "videos/nom.mp4"
-   youtube   : "ID"  (à la place de video, pour les gros fichiers)
-   demo      : deux couleurs de l'animation factice, à supprimer avec une vraie vidéo
-   une       : true pour mettre le projet à la une (un seul à la fois), sinon false
-   Le tri par date est automatique. */
 const PROJETS = [
   {
     titre: "parking, 23h12",
