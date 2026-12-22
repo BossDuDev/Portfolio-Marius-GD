@@ -1,56 +1,54 @@
-# Mettre à jour le portfolio
+# Mon portfolio vidéo
 
-    index.html, style.css, script.js   le site (pas besoin d'y toucher)
-    projets.js                         la liste des projets
-    videos/                            tes fichiers .mp4
-    miniatures/                        tes images .jpg
+## Les fichiers
+    index.html     textes du haut de page, favicon, aperçu de partage
+    style.css      apparence
+    script.js      fonctionnement
+    projets.js     la liste des films (le seul à modifier d'habitude)
+    miniatures/    tes images
+    videos/        tes fichiers .mp4
+    favicon.svg, apple-touch-icon.png, og.png
 
-Nomme les fichiers sans espaces ni accents : `parking-23h12.mp4`.
-Les majuscules comptent sur GitHub : `Film.MP4` et `film.mp4` sont différents.
-
-## Remplacer une vidéo fictive
-1. Copie la vidéo dans `videos/` (MP4, codec H.264, audio AAC).
-2. (Facultatif) Copie une image 16:9 dans `miniatures/`, par exemple en 1280 x 720.
-3. Dans `projets.js`, modifie le projet et supprime sa ligne `demo` :
-
+## Un projet
 ```js
   {
-    titre: "mon vrai film",
-    date: "2026-05-18",
+    titre: "Mon film",
+    date: "2026-11-28",
     description: "Une ou deux phrases.",
-    categorie: "clip",
-    miniature: "miniatures/mon-vrai-film.jpg",
-    video: "videos/mon-vrai-film.mp4"
+    categorie: "sortie",
+    miniature: "miniatures/mon-film.jpg",
+    une: false,
+    favori: false,
+    vertical: false,
+    youtube: "p1UAbTN4-K0"
   },
 ```
 
-## Ajouter un projet
-Copie un bloc de `{` à `},`, colle-le juste après `const PROJETS = [` et change les valeurs.
-Chaque bloc est séparé du suivant par une virgule. La place dans la liste n'a pas d'importance.
+| Champ | À quoi il sert |
+|---|---|
+| `titre`, `date` | Obligatoires. Date au format `AAAA-MM-JJ`. |
+| `description`, `categorie` | Facultatifs. La catégorie s'affiche à côté de la date. |
+| `miniature` | Image 16:9. Vide : miniature YouTube ou première image de la vidéo. |
+| `youtube` | Identifiant ou lien complet. |
+| `video` | À la place de `youtube` : `"videos/mon-film.mp4"` (MP4 H.264 et AAC, 100 Mo maximum). |
+| `une` | `true` : mis à la une (et toujours visible dans le catalogue). Sinon, c'est le plus récent. |
+| `favori` | `true` : étiquette « coup de cœur » dans le catalogue. |
+| `vertical` | `true` pour un Short ou une vidéo verticale (automatique avec un lien `/shorts/`). |
+| `demo` | Couleurs de l'animation factice. Inutile avec une vraie vidéo. |
 
-## Supprimer un projet
-Efface son bloc entier, virgule comprise.
+Les blocs sont séparés par une virgule. Le tri par date est automatique.
 
-## Gros fichiers
-GitHub refuse les fichiers de plus de 100 Mo (25 Mo par l'envoi sur le site web).
-Mets la vidéo sur YouTube (en « non répertoriée » si tu veux) et remplace `video` par
-`youtube: "abc123"`, la suite de l'adresse après `watch?v=`.
-Ajoute de préférence ta propre miniature.
-
-## Publier la modification
-Sur GitHub : **Add file > Upload files**, en déposant les fichiers dans les mêmes dossiers, puis **Commit changes**.
+## Mettre à jour le site
+Sur GitHub : **Add file > Upload files**, dépose les fichiers dans les mêmes dossiers, puis **Commit changes**.
 Attends une à deux minutes et recharge la page.
 
-## Si ça ne marche pas
-- Page sans aucun projet : une virgule ou un guillemet manque dans `projets.js`.
-- Image ou vidéo absente : vérifie le nom exact et le dossier.
-- Guillemet dans un texte : utilise « » plutôt que ".
+## Première mise en ligne
+**Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`.
+Dans `index.html`, remplace `TON-PSEUDO` et `NOM-DU-DEPOT`.
 
-## Bon à savoir
-- Une date mal écrite fait ignorer le projet : respecte `AAAA-MM-JJ`.
-- Sans `video`, `youtube` ni `demo`, le lecteur affiche « Vidéo pas encore en ligne ».
-- Les vidéos YouTube se testent sur le site publié, pas en ouvrant `index.html` depuis l'ordinateur.
-
-## Choisir le film à la une
-Ajoute `une: true,` au projet voulu et laisse `une: false,` sur les autres.
-Si aucun n'est à `true`, c'est le plus récent. S'il y en a plusieurs, c'est le plus récent d'entre eux.
+## En cas de problème
+- Aucun film affiché : virgule ou guillemet manquant dans `projets.js`.
+- Un champ sans effet : vérifie son orthographe (`description`, pas `desciption`).
+- Image absente : nom exact, majuscules et extension comprises. Évite les espaces.
+- YouTube ne se lance pas en local : teste sur le site en ligne.
+- Les toiles d'araignée apparaissent toutes seules après 6 mois.
