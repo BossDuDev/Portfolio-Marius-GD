@@ -92,11 +92,17 @@ const valides = PROJETS.flatMap(p => {
   if (!m) { console.warn("Date invalide, projet ignoré : " + p.titre); return []; }
   return [Object.assign(p, { date: `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` })];
 });
+valides.forEach(p => {
+  if (!p.youtube) return;
+  const lien = String(p.youtube).trim();
+  if (/shorts\//.test(lien)) p.vertical ??= true;
+  p.youtube = lien.match(/(?:youtu\.be\/|shorts\/|embed\/|[?&]v=|^)([\w-]{11})/)?.[1] || lien;
+});
 valides.sort((a, b) => b.date.localeCompare(a.date));
 // à la une : le projet marqué une: true (le plus récent s'il y en a plusieurs ou aucun)
 const vedette = valides.find(p => p.une === true) || valides[0];
 if (vedette && vedette !== valides[0]) $(".fleche").textContent = "à voir ↓";
-valides.forEach((p, i) => {
+function carte(p, i, enTete) {
   p.graine = [...p.titre].reduce((n, c) => n + c.charCodeAt(0), 1);
   const annees = (Date.now() - new Date(p.date)) / 31557600000;
   const age = Math.max(0, Math.min(1, (annees - .5) / 5.5));   // toiles dès 6 mois, maximum à 6 ans
@@ -113,18 +119,24 @@ valides.forEach((p, i) => {
   const v = el.querySelector("button");
   v.setAttribute("aria-label", "Lire " + p.titre);
   v.append(miniature(p));
-  v.insertAdjacentHTML("beforeend", toiles(p === vedette ? 0 : age, p.graine));
-  if (p === vedette) el.style.setProperty("--age", 0);   // ni image jaunie
+  v.insertAdjacentHTML("beforeend", toiles(enTete ? 0 : age, p.graine));
+  if (enTete) el.style.setProperty("--age", 0);   // ni image jaunie
   v.onclick = () => ouvrir(p, v);
   v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
-  if (p !== vedette && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
-  if (p === vedette) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length - i}, ${an}</span></p>`);
-  if (annees > 5 && p !== vedette) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
-  (p === vedette ? $("#affiche") : galerie).append(el);
-  if (p !== vedette) el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
-});
+  if (!enTete && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
+  if (enTete) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>film n° ${valides.length - i}, ${an}</span></p>`);
+  if (annees > 5 && !enTete) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
+  if (!enTete) {
+    const marques = [p === vedette && ["une", "vidéo à la une"], (p.favori || p.favorit) && ["favori", "★ coup de cœur"]].filter(Boolean);
+    if (marques.length) el.insertAdjacentHTML("beforeend", `<p class="marques">${marques.map(([c, t]) => `<span class="${c}">${t}</span>`).join("")}</p>`);
+    el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
+  }
+  return el;
+}
+if (vedette) $("#affiche").append(carte(vedette, valides.indexOf(vedette), true));
+valides.forEach((p, i) => galerie.append(carte(p, i, false)));
 
 const annees = valides.map(p => p.date.slice(0, 4)).sort();
 if (annees.length) $("#compte").textContent = `${annees.length} film${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
@@ -172,17 +184,21 @@ function cliche(m) {
 function placer() {
   const l = dlg.clientWidth, h = dlg.clientHeight;
   const court = h < 500;
-  const w = Math.min(court ? l - 140 : l * .96, (h - (court ? 16 : 128)) * 16 / 9), ht = w * 9 / 16;
+  const R = actif.p.vertical ? 9 / 16 : 16 / 9;
+  const w = Math.min(court ? l - 140 : l * .96, (h - (court ? 16 : 128)) * R), ht = w / R;
   Object.assign(ecran.style, { width: w + "px", height: ht + "px", left: (l - w) / 2 + "px", top: (h - ht) / 2 + "px" });
 }
-/* la transformation qui superpose exactement le lecteur à la miniature (inclinaison comprise) */
+/* le cadre du lecteur quand il est exactement posé sur la miniature (inclinaison comprise) */
 function versVignette(v) {
-  const r = v.getBoundingClientRect(), e = ecran.style;
+  const r = v.getBoundingClientRect(), W = v.offsetWidth, H = v.offsetHeight;
   const m = new DOMMatrix(getComputedStyle(v.closest(".projet")).transform);
-  const dx = r.left + r.width / 2 - parseFloat(e.left) - parseFloat(e.width) / 2;
-  const dy = r.top + r.height / 2 - parseFloat(e.top) - parseFloat(e.height) / 2;
-  return `translate(${dx}px,${dy}px) rotate(${Math.atan2(m.b, m.a)}rad) scale(${v.offsetWidth / parseFloat(e.width)})`;
+  return { left: r.left + r.width / 2 - W / 2 + "px", top: r.top + r.height / 2 - H / 2 + "px",
+    width: W + "px", height: H + "px", transform: `rotate(${Math.atan2(m.b, m.a)}rad)` };
 }
+const cadre = () => {
+  const s = getComputedStyle(ecran);
+  return { left: s.left, top: s.top, width: s.width, height: s.height, transform: s.transform };
+};
 const duree = ms => calme ? 1 : ms;
 const fondu = (el, de, a, ms, delai = 0) =>
   el.animate({ opacity: [de, a] }, { duration: duree(ms), delay: calme ? 0 : delai, fill: "both" });
@@ -203,7 +219,7 @@ async function ouvrir(p, v) {
   const depart = versVignette(v);
   const toile = v.querySelector(".toiles")?.cloneNode(true);
   if (toile) {                      // entrer dans le projet balaie la poussière
-    const bord = 14 * parseFloat(ecran.style.width) / v.offsetWidth;
+    const bord = 14;
     Object.assign(toile.style, { inset: -bord + "px", width: `calc(100% + ${2 * bord}px)`, height: `calc(100% + ${2 * bord}px)` });
     ecran.append(toile);
     toile.animate({ opacity: [1, 0], transform: ["scale(1)", "scale(1.14)"] },
@@ -211,7 +227,7 @@ async function ouvrir(p, v) {
   }
   v.style.visibility = "hidden";    // la miniature "quitte" son boîtier
   dlg.classList.add("ouverte");
-  moi.anim = ecran.animate({ transform: [depart, "none"], filter: [filtre, "none"] },
+  moi.anim = ecran.animate([{ ...depart, filter: filtre }, { ...cadre(), transform: "none", filter: "none" }],
     { duration: duree(720), easing: "cubic-bezier(.65,0,.15,1)" });
   try { await moi.anim.finished; } catch { return; }
   if (actif === moi && !moi.ferme) lancer(p, image, t);
@@ -224,9 +240,12 @@ function lancer(p, image, t) {
   const reveler = () => fondu(image, 1, 0, 350).finished.then(() => image.remove());
   if (p.youtube) {
     const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&playsinline=1&rel=0`;
+    f.src = `https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
     f.allow = "autoplay; fullscreen; encrypted-media"; f.title = p.titre;
-    f.onload = reveler;
+    f.onload = () => {
+      reveler();   // redemande la lecture (utile pour les Shorts)
+      f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "https://www.youtube-nocookie.com");
+    };
     image.style.pointerEvents = "none";
     ecran.prepend(f);
   } else if (p.video) {
@@ -257,7 +276,7 @@ async function fermer() {
   const moi = actif, { p, v } = moi;
   moi.ferme = true;
   cancelAnimationFrame(boucle);
-  const ici = getComputedStyle(ecran).transform;       // marche aussi si on ferme en plein élan
+  const ici = cadre();       // marche aussi si on ferme en plein élan
   moi.anim.cancel();
   const lu = ecran.querySelector("video") || ecran.querySelector("canvas");
   const dernier = cliche(lu), premier = cliche(v.firstElementChild) || miniature(p);
@@ -266,7 +285,7 @@ async function fermer() {
   dlg.classList.remove("ouverte");
   scrollTo({ top: moi.y, behavior: "instant" });
   if (moi.redim) v.scrollIntoView({ block: "nearest", behavior: "instant" });
-  const retour = ecran.animate({ transform: [ici, versVignette(v)], filter: ["none", moi.filtre] },
+  const retour = ecran.animate([{ ...ici, filter: "none" }, { ...versVignette(v), filter: moi.filtre }],
     { duration: duree(580), easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" });
   await retour.finished;
   v.style.visibility = "";
