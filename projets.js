@@ -16,7 +16,6 @@ const PROJETS = [
     miniature: "miniatures/emoticon.jpeg",
     une: false,
     favori: true,
-    vertical: true,
     youtube: "D2UUetQ2AQ8"
   },
   {
@@ -25,6 +24,7 @@ const PROJETS = [
     description: "J’ai effectué un tracking de mon mur dans le logiciel DaVinci Resolve afin d’y incruster l’image du poisson Steve, en utilisant un effet de fusion pour rendre le résultat plus réaliste.",
     youtube: "pDQya2fw1IU",
     une: false,
+    vertical: true,
     miniature: "miniatures/steve.jpeg"
   }
 ];
