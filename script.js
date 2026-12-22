@@ -1,3 +1,8 @@
+/* refuse d'être affiché dans le cadre d'un autre site (remplace en partie X-Frame-Options) */
+if (self !== top && location.hostname.endsWith(".github.io")) {
+  document.documentElement.style.display = "none";
+  try { top.location = self.location.href; } catch {}
+}
 const $ = s => document.querySelector(s);
 const galerie = $("#galerie"), dlg = $("#visionneuse"), ecran = $("#ecran");
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -122,7 +127,7 @@ valides.forEach((p, i) => {
 });
 
 const annees = valides.map(p => p.date.slice(0, 4)).sort();
-if (annees.length) $("#compte").textContent = `${annees.length} vidéo${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
+if (annees.length) $("#compte").textContent = `${annees.length} film${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
 
 /* ---------- aperçu au survol : la miniature se met à vivre (muette) ---------- */
 let apercuActif = null;
