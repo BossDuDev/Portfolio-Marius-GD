@@ -145,11 +145,6 @@ html{background:#b2c4b1}.selection{margin-bottom:68px}
 /* étiquette « nul » : rouge et bien voyante */
 .marques .nul{background:#d81e12;color:#fff;font-size:1.6rem;padding:2px 20px;border:2px solid #fff;box-shadow:0 0 0 2px #11110f;transform:rotate(-5deg);text-transform:uppercase}
 
-/* contact */
-.contact{margin-top:18px}
-.contact summary{display:inline-block;cursor:pointer;list-style:none;background:#11110f;color:#f3f0e4;font:1.4rem "Gochi Hand",cursive;padding:5px 20px;box-shadow:4px 4px 0 #e2401f}
-.contact summary::-webkit-details-marker{display:none}
-.contact a{display:table;margin-top:10px;background:#f3f0e4;color:#11110f;padding:6px 14px;border:2px solid #11110f;font-weight:600}
 /* pied de page */
 .pied{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1400px;margin:40px auto 0;background:#11110f;color:#f3f0e4;padding:clamp(22px,3vw,40px)}
 .pied h2{font:italic 600 1.8rem "Bodoni Moda",Didot,Georgia,serif;color:#f2bd2c;margin-bottom:12px}
@@ -157,3 +152,30 @@ html{background:#b2c4b1}.selection{margin-bottom:68px}
 .pied li{padding:9px 0;border-top:1px solid rgba(243,240,228,.25);font-size:1.15rem}
 .pied a{color:inherit;text-decoration-color:#e2401f;text-decoration-thickness:2px}
 @media(max-width:600px){.pied{grid-template-columns:1fr}}
+
+/* le pied de page touche le bas et les deux côtés (on annule la marge de la page) */
+body{padding-bottom:0}
+.pied{max-width:none;margin:40px calc(-1 * clamp(16px,4vw,56px)) 0;padding:clamp(28px,4vw,56px) clamp(16px,4vw,56px)}
+
+/* contact : une bulle qui sort sur le côté, par-dessus la page */
+.contact{position:relative;z-index:20;width:max-content;margin-top:18px}
+#contact-btn{cursor:pointer;border:0;background:#11110f;color:#f3f0e4;font:1.4rem "Gochi Hand",cursive;padding:6px 22px;box-shadow:4px 4px 0 #e2401f;transition:translate .2s,box-shadow .2s}
+#contact-btn:hover{translate:0 -2px;box-shadow:4px 6px 0 #e2401f}
+#contact-btn[aria-expanded="true"]{translate:2px 2px;box-shadow:2px 2px 0 #e2401f}
+.bulle{position:absolute;left:calc(100% + 22px);top:50%;width:max-content;display:grid;gap:8px;padding:14px;background:#f3f0e4;border:3px solid #11110f;border-radius:22px 18px 24px 16px;
+  visibility:hidden;opacity:0;transform:translate(-14px,-50%) scale(.7);transform-origin:left center;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1),visibility 0s .35s}
+.bulle::before{content:"";position:absolute;left:-11px;top:calc(50% - 9px);width:16px;height:16px;background:#f3f0e4;border:solid #11110f;border-width:0 0 3px 3px;rotate:45deg}
+.bulle.ouverte-bulle{visibility:visible;opacity:1;transform:translate(0,-50%) scale(1);transition-delay:0s}
+.bulle a{color:#11110f;text-decoration:none;font-weight:600;font-size:1.1rem;padding:6px 12px;border-radius:12px;transition:background .2s}
+.bulle a:hover,.bulle a:focus-visible{background:#f2bd2c}
+@media(max-width:600px){   /* téléphone : pas de place à droite, la bulle passe dessous, toujours par-dessus */
+  .bulle{left:0;top:calc(100% + 18px);transform:translateY(-12px) scale(.7);transform-origin:30px top}
+  .bulle.ouverte-bulle{transform:none}
+  .bulle::before{left:32px;top:-11px;rotate:135deg}
+}
+/* la bulle part du haut du bouton, pour ne pas cacher le nom */
+@media(min-width:601px){
+  .bulle{top:-2px;transform:translateX(-14px) scale(.7);transform-origin:left 24px}
+  .bulle.ouverte-bulle{transform:none}
+  .bulle::before{top:14px}
+}
