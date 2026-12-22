@@ -102,3 +102,9 @@ h1 em{display:block;font:italic 600 .86em/1 "Bodoni Moda",Didot,Georgia,serif;te
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 html{background:#b2c4b1}.selection{margin-bottom:68px}
+
+/* bouton lecture posé sur les miniatures */
+.vignette::before,.vignette::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:1;pointer-events:none;transition:scale .3s,opacity .3s}
+.vignette::before{width:58px;height:54px;background:rgba(17,17,15,.72);border:2px solid #f3f0e4;border-radius:52% 48% 55% 45%/48% 55% 45% 52%}
+.vignette::after{margin-left:3px;width:17px;height:20px;background:#f3f0e4;clip-path:polygon(0 0,100% 50%,0 100%)}
+.vignette:hover::before,.vignette:hover::after,.vignette:focus-visible::before,.vignette:focus-visible::after{scale:1.14}
