@@ -86,7 +86,6 @@ function toiles(age, graine) {
 }
 
 /* ---------- galerie, du plus récent au plus ancien ---------- */
-let anneeAvant;
 const valides = PROJETS.flatMap(p => {
   const m = String(p.date).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (!m) { console.warn("Date invalide, projet ignoré : " + p.titre); return []; }
@@ -105,11 +104,11 @@ if (vedette && vedette !== valides[0]) $(".fleche").textContent = "à voir ↓";
 function carte(p, i, enTete) {
   p.graine = [...p.titre].reduce((n, c) => n + c.charCodeAt(0), 1);
   const annees = (Date.now() - new Date(p.date)) / 31557600000;
-  const age = Math.max(0, Math.min(1, (annees - .5) / 5.5));   // toiles dès 6 mois, maximum à 6 ans
+  const age = Math.max(0, Math.min(1, (annees - .5) / 2.5));   // toiles dès 6 mois, maximum à 3 ans
 
   const teintes = ["#d6331f", "#e8b21e", "#2f7d5b", "#e2739b", "#3b63a8"];   // une couleur par année
   const el = document.createElement("article");
-  el.className = "projet";
+  el.className = p.favori || p.favorit ? "projet est-favori" : "projet";
   el.style.cssText = `--r:${[0, 0, -1.3, 0, .6, 0, 0][i % 7]}deg;--teinte:${teintes[new Date(p.date).getFullYear() % 5]};--age:${age}`;
   el.innerHTML = `<button class="vignette"></button><div class="etiquette"><h2></h2><time datetime="${p.date}"></time><p></p></div>`;
   el.querySelector("h2").textContent = p.titre;
@@ -125,21 +124,43 @@ function carte(p, i, enTete) {
   v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
-  if (!enTete && an !== anneeAvant) el.insertAdjacentHTML("afterbegin", `<span class="annee" aria-hidden="true">${anneeAvant = an}</span>`);
   if (enTete) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>vidéo n° ${valides.length - i}, ${an}</span></p>`);
-  if (annees > 5 && !enTete) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
+  if (annees >= 3 && !enTete) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
   if (!enTete) {
-    const marques = [p === vedette && ["une", "vidéo à la une"], (p.favori || p.favorit) && ["favori", "★ coup de cœur"]].filter(Boolean);
-    if (marques.length) el.insertAdjacentHTML("beforeend", `<p class="marques">${marques.map(([c, t]) => `<span class="${c}">${t}</span>`).join("")}</p>`);
+    const groupe = (cote, liste) => {
+      const l = liste.filter(([oui]) => oui);
+      if (l.length) el.insertAdjacentHTML("beforeend", `<p class="marques ${cote}">${l.map(([, c, t]) => `<span class="${c}">${t}</span>`).join("")}</p>`);
+    };
+    groupe("gauche", [[p === vedette, "une", "vidéo à la une"]]);
+    groupe("droite", [[p.favori || p.favorit, "favori", "★ coup de cœur"], [p.first, "premiere", "ma première vidéo"], [p.nul, "nul", "nul"]]);
     el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
   }
   return el;
 }
 if (vedette) $("#affiche").append(carte(vedette, valides.indexOf(vedette), true));
-valides.forEach((p, i) => galerie.append(carte(p, i, false)));
+/* catalogue : une rangée à part pour chaque année, favoris regroupés en tête sur demande */
+const estFavori = p => !!(p.favori || p.favorit);
+const cartes = new Map(valides.map((p, i) => [p, carte(p, i, false)]));
+function afficher(favorisDabord) {
+  stopApercu();
+  const groupes = new Map();
+  if (favorisDabord) groupes.set("coups de cœur", valides.filter(estFavori));
+  valides.forEach(p => {
+    if (favorisDabord && estFavori(p)) return;
+    const an = p.date.slice(0, 4);
+    groupes.set(an, [...(groupes.get(an) || []), p]);
+  });
+  galerie.replaceChildren(...[...groupes].map(([titre, liste]) => {
+    const g = document.createElement("section");
+    g.className = "groupe";
+    g.innerHTML = `<h3 class="annee">${titre}</h3>`;
+    g.append(...liste.map(p => cartes.get(p)));
+    return g;
+  }));
+}
 
-const annees = valides.map(p => p.date.slice(0, 4)).sort();
-if (annees.length) $("#compte").textContent = `${annees.length} video${annees.length > 1 ? "s" : ""}, de ${annees[0]} à ${annees.at(-1)}`;
+const dates = valides.map(p => p.date.slice(0, 4)).sort();
+if (dates.length) $("#compte").textContent = `${dates.length} vidéo${dates.length > 1 ? "s" : ""}, de ${dates[0]} à ${dates.at(-1)}`;
 
 /* ---------- aperçu au survol : la miniature se met à vivre (muette) ---------- */
 let apercuActif = null;
@@ -312,3 +333,16 @@ $("#retour").onclick = demandeRetour;
 dlg.addEventListener("cancel", e => { e.preventDefault(); demandeRetour(); });
 addEventListener("popstate", () => { retourDemande = false; fermer(); });
 addEventListener("resize", () => { if (actif && !actif.ferme) { actif.redim = true; actif.anim.finish(); placer(); } });
+
+
+afficher(false);
+if (valides.some(estFavori)) {
+  const tri = Object.assign(document.createElement("button"), { id: "tri", type: "button", textContent: "★ coups de cœur d’abord" });
+  tri.setAttribute("aria-pressed", "false");
+  tri.onclick = () => {
+    const actifTri = tri.getAttribute("aria-pressed") !== "true";
+    tri.setAttribute("aria-pressed", actifTri);
+    afficher(actifTri);
+  };
+  $("#compte").before(tri);
+}
