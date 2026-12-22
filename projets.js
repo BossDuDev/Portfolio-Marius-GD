@@ -6,6 +6,7 @@ const PROJETS = [
     categorie: "sortie",
     miniature: "miniatures/paris rails.jpeg",
     une: true,
+    favori: true,
     youtube: "p1UAbTN4-K0"
   },
   {
