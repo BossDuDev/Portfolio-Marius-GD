@@ -49,6 +49,7 @@ const PROJETS = [
     description: "Arrire plan du traking 3D réaliser dans blender pour incruster le model 3D d'un droide (que je n'ai pas réaliser moi même)",
     favori: true,
     youtube:"AT1TGCqBXhM",
-    catégorie: "BackGround"
+    catégorie: "BackGround",
+    date : "2026-01-24"
   }
 ];
