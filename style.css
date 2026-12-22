@@ -134,3 +134,13 @@ html{background:#b2c4b1}.selection{margin-bottom:68px}
 .projet.est-favori,#affiche .projet.est-favori{background:#dca51f}
 .est-favori .etiquette{border-top-color:#11110f}
 #affiche .est-favori .affiche-tete{color:#11110f}
+
+/* bouton coups de cœur : collé au titre, bien visible */
+#tri,#tri+#compte{margin-left:0}
+#tri{align-self:center;background:#e2401f;color:#fff;border:3px solid #11110f;box-shadow:3px 3px 0 #11110f;font-size:1.4rem}
+#tri:hover{translate:0 -2px}
+#tri[aria-pressed="true"]{background:#f2bd2c;color:#11110f}
+#tri+#compte{margin-left:auto}
+
+/* étiquette « nul » : rouge et bien voyante */
+.marques .nul{background:#d81e12;color:#fff;font-size:1.6rem;padding:2px 20px;border:2px solid #fff;box-shadow:0 0 0 2px #11110f;transform:rotate(-5deg);text-transform:uppercase}
