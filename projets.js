@@ -72,7 +72,7 @@ const PROJETS = [
     date: "2022-05-14",
     description: "Remontage de vieilles bandes, avec les bugs d'origine.",
     categorie: "",
-    une: false,
+    une: true,
     miniature: "",
     video: "",
     demo: ["#7a5c48", "#eddcb8"]
