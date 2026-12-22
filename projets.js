@@ -82,5 +82,6 @@ const PROJETS = [
     date:"2026-10-26",
     favori:true,
     youtube:"2s9Q-hJNSZ4",
+    miniature : "miniatures/trou noir.jpeg"
   }
 ];
