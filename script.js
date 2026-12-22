@@ -346,3 +346,15 @@ if (valides.some(estFavori)) {
   };
   $("#compte").before(tri);
 }
+
+/* bulle de contact : s'ouvre au clic, se ferme au second clic, à côté ou avec Échap */
+const boutonContact = $("#contact-btn");
+if (boutonContact) {
+  const basculer = ouvert => {
+    $("#bulle").classList.toggle("ouverte-bulle", ouvert);
+    boutonContact.setAttribute("aria-expanded", ouvert);
+  };
+  boutonContact.onclick = () => basculer(boutonContact.getAttribute("aria-expanded") !== "true");
+  document.addEventListener("click", e => { if (!e.target.closest(".contact")) basculer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") basculer(false); });
+}
