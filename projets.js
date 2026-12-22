@@ -38,18 +38,18 @@ const PROJETS = [
   },
   {
     titre: "Sortie sur la petite ceinture",
-    description : "Oui, encore ça, j'ai fais beaucoup trop de vidéo sur çà ...",
+    description: "Oui, encore ça, j'ai fait beaucoup trop de vidéos sur ça...",
     categorie: "sortie",
     youtube: "ZrXNPMiR8YA",
     date: "2026-12-13",
     vertical: true
   },
   {
-    titre:"Background de la réalisation de l'incrustation du droide",
-    description: "Arrire plan du traking 3D réaliser dans blender pour incruster le model 3D d'un droide (que je n'ai pas réaliser moi même)",
+    titre: "Background de la réalisation de l'incrustation du droïde",
+    description: "Arrière-plan du tracking 3D réalisé dans Blender pour incruster le modèle 3D d'un droïde (que je n'ai pas réalisé moi-même)",
     favori: true,
-    youtube:"AT1TGCqBXhM",
-    catégorie: "BackGround",
-    date : "2026-01-24"
+    youtube: "AT1TGCqBXhM",
+    categorie: "BackGround",
+    date: "2026-01-24"
   }
 ];
