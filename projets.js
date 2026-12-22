@@ -33,6 +33,7 @@ const PROJETS = [
     titre: "Montage rapide d'un sortie sur Paris",
     description: 'Equivalent en musique de la vidéo "sortie Paris entre potes"',
     categorie: "sortie",
-    youtube: "YYBPsB5RuCw"
+    youtube: "YYBPsB5RuCw",
+    date: "2026-11-28"
   }
 ];
