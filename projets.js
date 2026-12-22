@@ -56,6 +56,7 @@ const PROJETS = [
     titre:'Comparaison avec mon remix du clip "Emoticon"',
     description:"Le titre dit tout",
     categorie: "comparaison",
-    youtube:"kPe947msqog"
+    youtube:"kPe947msqog",
+    date: "2026-10-05"
   }
 ];
