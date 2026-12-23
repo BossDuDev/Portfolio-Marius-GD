@@ -129,5 +129,8 @@ const PROJETS = [
     vertical:true,
     favori:true,
     date:"2026-11-12"
+  },
+  {
+    youtube:"NaW-3GBorhk"
   }
 ];
