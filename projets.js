@@ -108,7 +108,7 @@ const PROJETS = [
   },
   {
     titre: "lego jaze",
-    description : "vidéo que j'avais fais pour m'entrainner à utiliser mon stabilisateur, la vidéo a pas d'interet",
+    description : "Vidéo que j’avais faite pour m’entraîner à utiliser mon stabilisateur. La vidéo n’a pas vraiment d’intérêt en soi.",
     youtube: "uYLb1-5c3tU",
     date: "2024-04-15"
   }
