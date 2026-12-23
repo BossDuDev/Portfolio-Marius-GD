@@ -107,9 +107,9 @@ const PROJETS = [
     miniature : "miniatures/tue moi si tu peux.png"
   },
   {
-    titre: "",
-    description : "",
+    titre: "lego jaze",
+    description : "vidéo que j'avais fais pour m'entrainner à utiliser mon stabilisateur, la vidéo a pas d'interet",
     youtube: "uYLb1-5c3tU",
-    date: "2024-04-15",
+    date: "2024-04-15"
   }
 ];
