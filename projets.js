@@ -92,6 +92,7 @@ const PROJETS = [
     date: "2023-09-27",
     nul: true,
     fisrt: true,
-    youtube:"ikCJh7KFriw"
+    youtube:"ikCJh7KFriw",
+    categorie : "film"
   }
 ];
