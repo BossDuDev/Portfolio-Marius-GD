@@ -89,7 +89,7 @@ const PROJETS = [
   {
     titre: "spider-naze",
     description : "J’ai fait ça en 6e avec un pote. On ne savait pas trop ce qu’on faisait, donc ne jugez pas trop, svp…",
-    date: "",
+    date: "2023-09-27",
     nul: true,
     fisrt: true,
     youtube:"ikCJh7KFriw"
