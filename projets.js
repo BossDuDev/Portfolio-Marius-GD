@@ -136,6 +136,7 @@ const PROJETS = [
     youtube:"NaW-3GBorhk",
     date:"2026-07-11",
     categorie:"pub, motion design, animation",
-    favori:true
+    favori:true,
+    miniature:"miniatures/france tube.png"
   }
 ];
