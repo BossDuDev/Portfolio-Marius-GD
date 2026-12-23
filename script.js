@@ -120,6 +120,15 @@ function carte(p, i, enTete) {
   v.append(miniature(p));
   v.insertAdjacentHTML("beforeend", toiles(enTete ? 0 : age, p.graine));
   if (enTete) el.style.setProperty("--age", 0);   // ni image jaunie
+  v.projet = p;
+  const badge = texte => v.insertAdjacentHTML("beforeend", '<span class="duree"></span>') ?? (v.lastElementChild.textContent = texte);
+  if (p.duree) badge(p.duree);
+  else if (p.video) {
+    const sonde = document.createElement("video");
+    sonde.preload = "metadata";
+    sonde.onloadedmetadata = () => { const s = Math.round(sonde.duration); if (s) badge(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`); };
+    sonde.src = p.video;
+  }
   v.onclick = () => ouvrir(p, v);
   v.onpointerenter = e => e.pointerType === "mouse" && apercu(p, v);
   v.onpointerleave = stopApercu;
@@ -251,7 +260,7 @@ async function ouvrir(p, v) {
   moi.anim = ecran.animate([{ ...depart, filter: filtre }, { ...cadre(), transform: "none", filter: "none" }],
     { duration: duree(720), easing: "cubic-bezier(.65,0,.15,1)" });
   try { await moi.anim.finished; } catch { return; }
-  if (actif === moi && !moi.ferme) lancer(p, image, t);
+  if (actif === moi && !moi.ferme) { moi.pret = true; lancer(p, image, t); }
 }
 
 function message(texte) {
@@ -376,3 +385,77 @@ if (numero) {
     retourTexte = setTimeout(() => numero.textContent = texte, 1800);
   });
 }
+
+/* vidéo précédente / suivante, dans l'ordre affiché par le catalogue */
+function changer(sens) {
+  if (!actif?.pret || actif.ferme) return;
+  const liste = [...galerie.querySelectorAll(".vignette")];
+  if (liste.length < 2) return;
+  const i = liste.findIndex(x => x.projet === actif.p);
+  const v = liste[(i + sens + liste.length) % liste.length];
+  cancelAnimationFrame(boucle);
+  actif.v.style.visibility = "";
+  Object.assign(actif, { p: v.projet, v, filtre: getComputedStyle(v.firstElementChild).filter });
+  const image = cliche(v.firstElementChild) || miniature(v.projet);
+  ecran.replaceChildren(image);
+  placer();
+  $("#legende").textContent = v.projet.titre;
+  v.style.visibility = "hidden";
+  v.scrollIntoView({ block: "center", behavior: "instant" });   // à la fermeture, on revient sur cette vidéo
+  actif.y = scrollY;
+  fondu(ecran, 0, 1, 300).finished.then(a => a.cancel());
+  lancer(v.projet, image, 0);
+}
+[[-1, "precedente", "‹", "Vidéo précédente"], [1, "suivante", "›", "Vidéo suivante"]].forEach(([sens, id, signe, nom]) => {
+  const b = Object.assign(document.createElement("button"), { type: "button", id, className: "fleche-video", textContent: signe });
+  b.setAttribute("aria-label", nom);
+  b.onclick = () => changer(sens);
+  dlg.append(b);
+});
+addEventListener("keydown", e => {
+  if (e.target.tagName === "VIDEO") return;   // les flèches servent déjà à avancer dans la vidéo
+  if (e.key === "ArrowLeft") changer(-1);
+  if (e.key === "ArrowRight") changer(1);
+});
+
+/* durée des vidéos YouTube, lue automatiquement : un lecteur invisible et MUET démarre,
+   annonce la durée, puis disparaît. Une vidéo à la fois, et le résultat est gardé en mémoire. */
+const enDuree = s => {
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+};
+function lireDuree(id) {
+  try { const gardee = localStorage.getItem("duree-" + id); if (gardee) return Promise.resolve(+gardee); } catch {}
+  return new Promise(fini => {
+    const origine = "https://www.youtube-nocookie.com";
+    const f = document.createElement("iframe");
+    f.allow = "autoplay"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
+    f.style.cssText = "position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;border:0";
+    f.src = `${origine}/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&enablejsapi=1`;
+    const terminer = s => {
+      clearInterval(appel); clearTimeout(limite); removeEventListener("message", recevoir); f.remove();
+      if (s) try { localStorage.setItem("duree-" + id, s); } catch {}
+      fini(s);
+    };
+    const recevoir = e => {
+      if (e.origin !== origine || e.source !== f.contentWindow) return;
+      try { const s = Math.round(JSON.parse(e.data).info?.duration); if (s > 0) terminer(s); } catch {}
+    };
+    addEventListener("message", recevoir);
+    const appel = setInterval(() => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id }), origine), 400);
+    const limite = setTimeout(() => terminer(0), 10000);
+    document.body.append(f);
+  });
+}
+(async () => {
+  const vignettes = [...document.querySelectorAll(".vignette"), ...[...cartes.values()].map(c => c.querySelector(".vignette"))];
+  const uniques = [...new Set(vignettes)].filter(v => v.projet.youtube && !v.projet.duree);
+  for (const id of new Set(uniques.map(v => v.projet.youtube))) {
+    const s = await lireDuree(id);
+    if (!s) continue;
+    uniques.filter(v => v.projet.youtube === id).forEach(v => {
+      v.insertAdjacentHTML("beforeend", '<span class="duree"></span>');
+      v.lastElementChild.textContent = enDuree(s);
+    });
+  }
+})();
