@@ -173,3 +173,12 @@ body{padding-bottom:0}
   .bulle{left:0;top:calc(100% + 10px);transform:translateY(-8px);clip-path:inset(0 round 999px)}
   .bulle a{padding:0 14px}
 }
+
+/* durée sur la miniature */
+.duree{position:absolute;right:6px;bottom:6px;z-index:3;padding:2px 7px;border-radius:4px;background:rgba(17,17,15,.85);color:#f3f0e4;font:600 .85rem/1.3 "Archivo Narrow",sans-serif;pointer-events:none}
+/* flèches du lecteur */
+.fleche-video{position:absolute;z-index:2;bottom:max(10px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid rgba(243,240,228,.5);background:rgba(17,17,15,.6);color:#f3f0e4;font:1.8rem/1 sans-serif;cursor:pointer;transition:background .2s,color .2s}
+#precedente{left:16px}
+#suivante{right:16px}
+.fleche-video:hover,.fleche-video:focus-visible{background:#f3f0e4;color:#11110f}
+@media(max-height:500px){.fleche-video{bottom:calc(50% - 23px)}}
