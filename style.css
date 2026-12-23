@@ -182,3 +182,7 @@ body{padding-bottom:0}
 #suivante{right:16px}
 .fleche-video:hover,.fleche-video:focus-visible{background:#f3f0e4;color:#11110f}
 @media(max-height:500px){.fleche-video{bottom:calc(50% - 23px)}}
+
+/* bouton secret, discret */
+.pied .blague{grid-column:1/-1;justify-self:end;font-size:.8rem;text-decoration:none;opacity:.5;border:1px solid currentColor;border-radius:999px;padding:3px 12px;transition:opacity .2s}
+.pied .blague:hover,.pied .blague:focus-visible{opacity:1}
