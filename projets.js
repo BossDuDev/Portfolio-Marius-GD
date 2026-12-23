@@ -94,6 +94,7 @@ const PROJETS = [
     nul: true,
     first: true,
     youtube:"ikCJh7KFriw",
-    categorie : "film"
+    categorie : "film",
+    miniature: "miniatures/spider-naze.png"
   }
 ];
