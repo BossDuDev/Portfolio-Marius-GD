@@ -113,10 +113,12 @@ const PROJETS = [
     date: "2024-04-15"
   },
   {
-    titre:"",
-    description:"",
+    titre:"notre belle planete",
+    description:"Premier montage que j’ai fait, avec des images et des vidéos tirées d’Internet et je dis N’IMPORTE QUOI !",
     youtube :"8pBFQkuLnOE",
     date:"2023-04-19",
-    nul:true
+    nul:true,
+    categorie:"documentaire",
+    miniature: "miniatures/notre belle planete.png"
   }
 ];
