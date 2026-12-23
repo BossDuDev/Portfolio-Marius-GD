@@ -111,5 +111,9 @@ const PROJETS = [
     description : "Vidéo que j’avais faite pour m’entraîner à utiliser mon stabilisateur. La vidéo n’a pas vraiment d’intérêt en soi.",
     youtube: "uYLb1-5c3tU",
     date: "2024-04-15"
+  },
+  {
+    youtube :"8pBFQkuLnOE",
+    date:"2023-04-19"
   }
 ];
