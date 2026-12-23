@@ -103,6 +103,7 @@ const PROJETS = [
     date : "2024-06-25",
     nul: true,
     categorie: "film",
-    youtube:"y8a73T86VHk"
+    youtube:"y8a73T86VHk",
+    miniature : "miniatures/tue moi si tu peux.png"
   }
 ];
