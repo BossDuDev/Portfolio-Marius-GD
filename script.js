@@ -459,10 +459,3 @@ function lireDuree(id) {
     });
   }
 })();
-
-/* le petit secret du bas de page */
-const blague = Object.assign(document.createElement("a"), {
-  className: "blague", textContent: "avoir une blague",
-  href: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", target: "_blank", rel: "noopener noreferrer"
-});
-$(".pied")?.append(blague);
