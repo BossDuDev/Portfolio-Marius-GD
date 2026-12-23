@@ -120,5 +120,12 @@ const PROJETS = [
     nul:true,
     categorie:"documentaire",
     miniature: "miniatures/notre belle planete.png"
+  },
+  {
+    titre:"",
+    description:"",
+    youtube:"EuFuSGCM2v4",
+    vertical:true,
+    favori:true
   }
 ];
