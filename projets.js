@@ -131,8 +131,11 @@ const PROJETS = [
     date:"2026-11-12"
   },
   {
-    titre: "",
+    titre: "PUB : FranceTube",
+    description : "On m’avait demandé de réaliser la publicité de FranceTube. Ce projet n’a finalement jamais abouti, mais j’avais déjà réalisé la vidéo. (Je n’ai pas participé à la création du site.)",
     youtube:"NaW-3GBorhk",
     date:"2026-07-11",
+    categorie:"pub, motion design, animation",
+    favori:true
   }
 ];
