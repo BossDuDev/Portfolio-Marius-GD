@@ -141,7 +141,7 @@ function carte(p, i, enTete) {
       if (l.length) el.insertAdjacentHTML("beforeend", `<p class="marques ${cote}">${l.map(([, c, t]) => `<span class="${c}">${t}</span>`).join("")}</p>`);
     };
     groupe("gauche", [[p === vedette, "une", "vidéo à la une"]]);
-    groupe("droite", [[p.favori || p.favorit, "favori", "★ coup de cœur"], [p.first, "premiere", "ma première vidéo"], [p.nul, "nul", "nul"]]);
+    groupe("droite", [[p.favori || p.favorit, "favori", "★ coup de cœur"], [p.first, "premiere", "mon premièr film (si on peux apeller ça un film)"], [p.nul, "nul", "nul"]]);
     el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
   }
   return el;
