@@ -122,8 +122,9 @@ const PROJETS = [
     miniature: "miniatures/notre belle planete.png"
   },
   {
-    titre:"",
-    description:"",
+    titre:"animation de dessins",
+    description:"J’ai animé des dessins dans DaVinci Resolve au rythme de la musique.",
+    categorie: "animation",
     youtube:"EuFuSGCM2v4",
     vertical:true,
     favori:true,
