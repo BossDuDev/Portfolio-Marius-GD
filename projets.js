@@ -131,6 +131,8 @@ const PROJETS = [
     date:"2026-11-12"
   },
   {
-    youtube:"NaW-3GBorhk"
+    titre: "",
+    youtube:"NaW-3GBorhk",
+    date:"2026-07-11",
   }
 ];
