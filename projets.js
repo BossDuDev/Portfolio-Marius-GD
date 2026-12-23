@@ -96,5 +96,13 @@ const PROJETS = [
     youtube:"ikCJh7KFriw",
     categorie : "film",
     miniature: "miniatures/spider-naze.png"
+  },
+  {
+    titre:"tue moi si tu peux",
+    description: "Petit film de science-fiction. Le scénario n’est pas clair, les plans sont moches et la colorimétrie est horrible… Mais on remarquera tout de même le tracking 3D à 3:58.",
+    date : "2024-06-25",
+    nul: true,
+    categorie: "film",
+    youtube:"y8a73T86VHk"
   }
 ];
