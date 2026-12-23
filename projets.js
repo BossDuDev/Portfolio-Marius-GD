@@ -126,6 +126,7 @@ const PROJETS = [
     description:"",
     youtube:"EuFuSGCM2v4",
     vertical:true,
-    favori:true
+    favori:true,
+    date:"2026-11-12"
   }
 ];
