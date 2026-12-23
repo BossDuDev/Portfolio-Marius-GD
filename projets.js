@@ -75,6 +75,7 @@ const PROJETS = [
     youtube:"pQKCBZdjvI4",
     date: "2023-04-21",
     nul: true,
+    categorie : "documentaire",
     miniature: "miniatures/nolhac.png"
   },
   {
