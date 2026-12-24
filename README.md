@@ -35,6 +35,8 @@
 | `favori` | `true` : étiquette « coup de cœur » dans le catalogue. |
 | `nul` | `true` : étiquette « nul ». |
 | `first` | `true` : étiquette « ma première vidéo ». |
+| `duree` | `"1:24"` : durée sur la miniature (automatique pour un fichier .mp4, à écrire pour YouTube). |
+| `id` | Facultatif : nom du lien de partage. Par défaut, l'identifiant YouTube. |
 | `vertical` | `true` pour un Short ou une vidéo verticale (automatique avec un lien `/shorts/`). |
 | `demo` | Couleurs de l'animation factice. Inutile avec une vraie vidéo. |
 
@@ -54,3 +56,9 @@ Dans `index.html`, remplace `TON-PSEUDO` et `NOM-DU-DEPOT`.
 - Image absente : nom exact, majuscules et extension comprises. Évite les espaces.
 - YouTube ne se lance pas en local : teste sur le site en ligne.
 - Les toiles d'araignée apparaissent toutes seules après 6 mois et sont complètes à 3 ans.
+
+## Partage, années vides, bouton « remonter »
+- Dans le lecteur, « partager » copie un lien du type `https://ton-site/?video=...` (menu de partage sur téléphone). Celui qui l'ouvre arrive sur le site, et la vidéo s'ouvre toute seule.
+- Une année sans vidéo entre la première et la dernière garde son titre, avec un petit texte. Le texte se change dans `script.js` (`MOT_VIDE`).
+- Le bouton « remonter » apparaît sous l'année 2025 : réglable avec `ANNEE_BOUTON_HAUT` dans `script.js`.
+- Le stade des toiles se règle avec `PALIERS` dans `script.js` (une valeur par année d'écart, de 0 à 1).
