@@ -202,3 +202,7 @@ body{padding-bottom:0}
 #partager:hover,#partager:focus-visible{background:#f3f0e4;color:#11110f}
 #legende{bottom:auto;top:22px;padding:0 96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lien-direct *{animation:none!important}
+
+/* bouton « remonter » : juste une flèche, petit rond avec un contour fin */
+#haut{width:40px;height:40px;padding:0;border:1.5px solid #11110f;background:rgba(243,240,228,.85);color:#11110f;font:400 1.3rem/1 sans-serif;letter-spacing:0;text-transform:none;display:grid;place-items:center}
+#haut:hover,#haut:focus-visible{background:#11110f;border-color:#11110f;color:#f3f0e4}
