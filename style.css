@@ -182,3 +182,23 @@ body{padding-bottom:0}
 #suivante{right:16px}
 .fleche-video:hover,.fleche-video:focus-visible{background:#f3f0e4;color:#11110f}
 @media(max-height:500px){.fleche-video{bottom:calc(50% - 23px)}}
+
+/* image jaunie seulement pour les vidéos d'il y a 3 ans et plus (2023 et avant) */
+.vignette>canvas,.vignette>img,.vignette>video{filter:sepia(calc(var(--vieux,0)*.55)) contrast(calc(1 - var(--vieux,0)*.12))}
+
+/* années sans vidéo */
+.groupe-vide{gap:12px;margin-bottom:56px}
+.groupe-vide>.annee{margin-bottom:0}
+.vide{grid-column:1/-1;max-width:46ch;margin:0;padding-left:14px;border-left:3px solid #e2401f;font:italic 600 1.15rem/1.4 "Bodoni Moda",Didot,Georgia,serif;color:rgba(17,17,15,.7)}
+
+/* bouton « remonter » */
+#haut{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));height:46px;padding:0 22px;border:1px solid #11110f;border-radius:999px;background:#11110f;color:#f3f0e4;font:600 .95rem/1 "Archivo Narrow","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  opacity:0;visibility:hidden;translate:0 14px;transition:opacity .3s,translate .3s,visibility 0s .3s,background .2s,border-color .2s}
+#haut.visible{opacity:1;visibility:visible;translate:0 0;transition-delay:0s}
+#haut:hover,#haut:focus-visible{background:#e2401f;border-color:#e2401f}
+
+/* bouton partager (entre les deux flèches) ; le titre passe en haut du lecteur */
+#partager{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:max(10px,env(safe-area-inset-bottom));height:46px;padding:0 24px;border:1px solid rgba(243,240,228,.5);border-radius:999px;background:rgba(17,17,15,.6);color:#f3f0e4;font:600 .9rem/1 "Archivo Narrow","Arial Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+#partager:hover,#partager:focus-visible{background:#f3f0e4;color:#11110f}
+#legende{bottom:auto;top:22px;padding:0 96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lien-direct *{animation:none!important}
