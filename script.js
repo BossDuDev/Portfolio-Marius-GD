@@ -245,7 +245,7 @@ function placer() {
   const l = dlg.clientWidth, h = dlg.clientHeight;
   const court = h < 500;
   const R = actif.p.vertical ? 9 / 16 : 16 / 9;
-  const w = Math.min(court ? l - 140 : l * .96, (h - (court ? 16 : 128)) * R), ht = w / R;
+  const w = Math.min(court ? l - 176 : l * .96, (h - (court ? 16 : 128)) * R), ht = w / R;
   Object.assign(ecran.style, { width: w + "px", height: ht + "px", left: (l - w) / 2 + "px", top: (h - ht) / 2 + "px" });
 }
 /* le cadre du lecteur quand il est exactement posé sur la miniature (inclinaison comprise) */
@@ -389,8 +389,14 @@ if (valides.some(estFavori)) {
 /* bulle de contact : s'ouvre au clic, se ferme au second clic, à côté ou avec Échap */
 const boutonContact = $("#contact-btn");
 if (boutonContact) {
+  const bulle = $("#bulle");
+  let minuteurBulle;
+  bulle.hidden = true;                 // fermée : retirée de l'affichage (elle ne peut plus faire déborder la page)
   const basculer = ouvert => {
-    $("#bulle").classList.toggle("ouverte-bulle", ouvert);
+    clearTimeout(minuteurBulle);
+    if (ouvert) { bulle.hidden = false; void bulle.offsetWidth; requestAnimationFrame(() => bulle.scrollIntoView({ block: "nearest", behavior: calme ? "auto" : "smooth" })); }
+    else minuteurBulle = setTimeout(() => bulle.hidden = true, 500);
+    bulle.classList.toggle("ouverte-bulle", ouvert);
     boutonContact.setAttribute("aria-expanded", ouvert);
   };
   boutonContact.onclick = () => basculer(boutonContact.getAttribute("aria-expanded") !== "true");
@@ -494,7 +500,13 @@ function lireDuree(id) {
 /* ---------- bouton « remonter » : il apparaît quand on est descendu sous 2025 (2025 n'est plus visible) ---------- */
 const ANNEE_BOUTON_HAUT = 2024;   // à partir de cette année (ou plus ancienne), on propose de remonter
 function verifierHaut() {
-  document.getElementById("bas")?.classList.toggle("visible", scrollY < 40);   // flèche « descends » : seulement tout en haut
+  const bas = document.getElementById("bas");     // flèche « descends » : seulement tout en haut, et jamais par-dessus le bouton de contact
+  if (bas) {
+    let gene = false;
+    const c = document.getElementById("contact-btn");
+    if (c) { const a = bas.getBoundingClientRect(), r = c.getBoundingClientRect(); gene = a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top; }
+    bas.classList.toggle("visible", scrollY < 40 && !gene);
+  }
   const b = document.getElementById("haut");
   if (!b) return;
   const groupes = [...galerie.querySelectorAll(".groupe[data-annee]")];
@@ -524,13 +536,18 @@ let retourPartage;
 boutonPartage.onclick = async () => {
   if (!actif) return;
   const p = actif.p, url = lienDe(p);
-  const dit = t => { boutonPartage.textContent = t; clearTimeout(retourPartage); retourPartage = setTimeout(() => boutonPartage.textContent = "partager", 2000); };
+  const dit = t => {
+    boutonPartage.textContent = t;
+    boutonPartage.toggleAttribute("data-fait", t.includes("✓"));
+    clearTimeout(retourPartage);
+    retourPartage = setTimeout(() => { boutonPartage.textContent = "partager"; boutonPartage.removeAttribute("data-fait"); }, 2000);
+  };
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {      // téléphone : menu de partage du système
     try { await navigator.share({ title: p.titre, text: `${p.titre}, une vidéo de Marius Giraud Delaplace`, url }); }
-    catch (e) { if (e.name !== "AbortError") dit("partage impossible"); }
+    catch (e) { if (e.name !== "AbortError") dit("échec"); }
     return;
   }
-  try { await navigator.clipboard.writeText(url); dit("lien copié ✓"); } catch { dit("copie impossible"); }
+  try { await navigator.clipboard.writeText(url); dit("lien copié ✓"); } catch { dit("échec"); }
 };
 dlg.append(boutonPartage);
 
@@ -585,13 +602,28 @@ if (categories.size >= 2) {                       // inutile avec une seule cat�
     bouton.textContent = n ? `catégories (${n})` : "catégories";
     bouton.setAttribute("aria-pressed", n > 0);
     reset.disabled = n === 0;
+    placerMenu();
     afficher($("#tri")?.getAttribute("aria-pressed") === "true");
   };
   reset.onclick = () => { categoriesActives.clear(); cases.forEach(i => i.checked = false); appliquer(); };
   menu.append(...cases.map(i => i.parentNode), reset);
   bloc.append(bouton, menu);
   $("#compte").before(bloc);                       // juste à droite du bouton « coups de cœur »
-  const basculer = ouvert => bouton.setAttribute("aria-expanded", ouvert);
+  /* si le menu dépasserait de l'écran à droite, il s'aligne sur le bord droit du bouton */
+  const placerMenu = () => {
+    menu.classList.remove("a-droite");
+    menu.classList.toggle("a-droite", bloc.getBoundingClientRect().left + menu.offsetWidth > innerWidth - 12);
+  };
+  placerMenu();
+  addEventListener("resize", placerMenu);
+  let minuteurMenu;
+  menu.hidden = true;                  // fermé : retiré de l'affichage ; sa place se calcule à chaque ouverture
+  const basculer = ouvert => {
+    clearTimeout(minuteurMenu);
+    if (ouvert) { menu.hidden = false; placerMenu(); void menu.offsetWidth; }
+    else minuteurMenu = setTimeout(() => menu.hidden = true, 320);
+    bouton.setAttribute("aria-expanded", ouvert);
+  };
   bouton.onclick = () => basculer(bouton.getAttribute("aria-expanded") !== "true");
   document.addEventListener("click", e => { if (!e.target.closest(".filtre-cat")) basculer(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && bouton.getAttribute("aria-expanded") === "true") { basculer(false); bouton.focus(); } });
