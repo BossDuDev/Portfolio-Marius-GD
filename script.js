@@ -165,28 +165,32 @@ if (vedette) $("#affiche").append(carte(vedette, valides.indexOf(vedette), true)
 /* catalogue : une rangée à part pour chaque année, favoris regroupés en tête sur demande */
 const estFavori = p => !!(p.favori || p.favorit);
 const cartes = new Map(valides.map((p, i) => [p, carte(p, i, false)]));
-let categorieActive = null;     // catégorie choisie dans les filtres (en minuscules), ou null pour tout afficher
+const categoriesActives = new Set();     // catégories cochées dans le menu (en minuscules) ; vide = tout afficher
 function listeCats(p) { return String(p.categorie || "").split(/[,;/]/).map(s => s.trim()).filter(Boolean); }
 const MOT_VIDE = "Pas de vidéo cette année… ou alors je n’assume pas de les mettre en public.";
 function afficher(favorisDabord) {
   stopApercu();
   if (!valides.length) return;
-  const pool = categorieActive ? valides.filter(p => listeCats(p).some(c => c.toLowerCase() === categorieActive)) : valides;
+  const pool = categoriesActives.size ? valides.filter(p => listeCats(p).some(c => categoriesActives.has(c.toLowerCase()))) : valides;
   if (!pool.length) return;
   const groupes = [], favoris = pool.filter(estFavori);
+  if (categoriesActives.size) {                   // filtre actif : une seule grille, sans séparation par année
+    groupes.push({ titre: null, liste: favorisDabord ? [...favoris, ...pool.filter(p => !estFavori(p))] : pool });
+  } else {
   if (favorisDabord && favoris.length) groupes.push({ titre: "coups de cœur", liste: favoris });
   const an = p => Number(p.date.slice(0, 4));
   const haut = Math.max(...pool.map(an)), bas = Math.min(...pool.map(an));
   for (let a = haut; a >= bas; a--) {            // toutes les années entre la première et la dernière, même vides
     const toutes = pool.filter(p => an(p) === a);
     const liste = toutes.filter(p => !(favorisDabord && estFavori(p)));
-    if ((!toutes.length && !categorieActive) || liste.length) groupes.push({ titre: String(a), annee: a, liste });
+    if ((!toutes.length && !categoriesActives.size) || liste.length) groupes.push({ titre: String(a), annee: a, liste });
+  }
   }
   galerie.replaceChildren(...groupes.map(({ titre, annee, liste }) => {
     const g = document.createElement("section");
-    g.className = liste.length ? "groupe" : "groupe groupe-vide";
+    g.className = titre === null ? "groupe groupe-plat" : liste.length ? "groupe" : "groupe groupe-vide";
     if (annee) g.dataset.annee = annee;
-    g.innerHTML = `<h3 class="annee">${titre}</h3>`;
+    g.innerHTML = titre === null ? "" : `<h3 class="annee">${titre}</h3>`;
     if (liste.length) g.append(...liste.map(p => cartes.get(p)));
     else g.insertAdjacentHTML("beforeend", `<p class="vide">${MOT_VIDE}</p>`);
     return g;
@@ -552,7 +556,8 @@ document.body.append(btnBas);
 verifierHaut();
 
 
-/* ---------- filtre par catégorie : les boutons viennent des catégories écrites dans projets.js ---------- */
+
+/* ---------- filtre par catégorie : un bouton, un menu déroulant avec des cases à cocher ---------- */
 const categories = new Map();
 valides.forEach(p => listeCats(p).forEach(c => {
   const cle = c.toLowerCase();
@@ -560,20 +565,34 @@ valides.forEach(p => listeCats(p).forEach(c => {
   categories.get(cle).n++;
 }));
 if (categories.size >= 2) {                       // inutile avec une seule catégorie
-  const barre = document.createElement("nav");
-  barre.id = "filtres";
-  barre.setAttribute("aria-label", "Filtrer par catégorie");
-  const boutons = [["tout", null, valides.length], ...[...categories].map(([cle, c]) => [c.label, cle, c.n])].map(([label, cle, n]) => {
-    const b = Object.assign(document.createElement("button"), { type: "button" });
-    b.append(label, Object.assign(document.createElement("small"), { textContent: n }));
-    b.setAttribute("aria-pressed", cle === null);
-    b.onclick = () => {
-      categorieActive = cle;
-      boutons.forEach(x => x.setAttribute("aria-pressed", x === b));
-      afficher($("#tri")?.getAttribute("aria-pressed") === "true");
-    };
-    return b;
+  const bloc = document.createElement("div");
+  bloc.className = "filtre-cat";
+  const bouton = Object.assign(document.createElement("button"), { type: "button", id: "cat-btn", textContent: "catégories" });
+  bouton.setAttribute("aria-expanded", "false");
+  bouton.setAttribute("aria-controls", "cat-menu");
+  const menu = Object.assign(document.createElement("div"), { id: "cat-menu" });
+  menu.setAttribute("role", "group");
+  menu.setAttribute("aria-label", "Filtrer par catégorie");
+  const reset = Object.assign(document.createElement("button"), { type: "button", id: "cat-reset", textContent: "reset", disabled: true });
+  const cases = [...categories].map(([cle, c]) => {
+    const l = document.createElement("label"), i = Object.assign(document.createElement("input"), { type: "checkbox", value: cle });
+    l.append(i, Object.assign(document.createElement("span"), { textContent: c.label }), Object.assign(document.createElement("small"), { textContent: c.n }));
+    i.onchange = () => { i.checked ? categoriesActives.add(cle) : categoriesActives.delete(cle); appliquer(); };
+    return i;
   });
-  barre.append(...boutons);
-  $(".selection").after(barre);
+  const appliquer = () => {
+    const n = categoriesActives.size;
+    bouton.textContent = n ? `catégories (${n})` : "catégories";
+    bouton.setAttribute("aria-pressed", n > 0);
+    reset.disabled = n === 0;
+    afficher($("#tri")?.getAttribute("aria-pressed") === "true");
+  };
+  reset.onclick = () => { categoriesActives.clear(); cases.forEach(i => i.checked = false); appliquer(); };
+  menu.append(...cases.map(i => i.parentNode), reset);
+  bloc.append(bouton, menu);
+  $("#compte").before(bloc);                       // juste à droite du bouton « coups de cœur »
+  const basculer = ouvert => bouton.setAttribute("aria-expanded", ouvert);
+  bouton.onclick = () => basculer(bouton.getAttribute("aria-expanded") !== "true");
+  document.addEventListener("click", e => { if (!e.target.closest(".filtre-cat")) basculer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && bouton.getAttribute("aria-expanded") === "true") { basculer(false); bouton.focus(); } });
 }
