@@ -234,3 +234,35 @@ body{padding-bottom:0}
 
 /* résultats d'un filtre : une seule grille, sans titre d'année */
 .groupe-plat{padding-top:14px}
+
+/* ===== adaptations téléphone / tablette ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,a,summary{touch-action:manipulation}
+@supports(height:100dvh){dialog#visionneuse{height:100dvh}}      /* barre d'adresse mobile qui se replie */
+@media(hover:none){#cat-btn:hover,#tri:hover{translate:none}#haut:hover,#bas:hover{background:rgba(243,240,228,.85);color:#11110f}}
+/* téléphone en paysage : le titre disparaît, « partager » devient une icône dans la colonne de droite, sous la flèche suivante */
+@media(max-height:500px){
+  #partager{left:auto;right:16px;translate:none;width:46px;padding:0;font-size:0;letter-spacing:0;display:grid;place-items:center}
+  #partager::before{content:"";width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3f0e4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7'/%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='M7 8l5-5 5 5'/%3E%3C/svg%3E") center/contain no-repeat}
+  #partager[data-fait]::before{content:"✓";width:auto;height:auto;background:none;font:1.5rem/1 sans-serif;color:inherit}
+  #partager:hover::before{filter:invert(1)}
+}
+
+/* petit téléphone : la capsule de contact se range en colonne (sinon elle dépasse de l'écran, même cachée) */
+.bulle{max-width:calc(100vw - 32px)}
+@media(max-width:480px){
+  .bulle{flex-direction:column;align-items:stretch;gap:2px;height:auto;padding:6px;clip-path:inset(0 round 26px);border-radius:26px}
+  .bulle.ouverte-bulle{clip-path:inset(0 round 26px)}
+  .bulle a{height:44px;justify-content:center}
+  .bulle a+a{margin-left:0;box-shadow:none}
+}
+
+#cat-menu.a-droite{left:auto;right:0}
+/* tablette étroite et téléphone large en paysage : la capsule de contact passe aussi sous le bouton */
+@media(min-width:601px) and (max-width:720px){
+  .bulle{left:0;top:calc(100% + 10px);transform:translateY(-8px);clip-path:inset(0 round 999px)}
+  .bulle.ouverte-bulle{transform:none}
+}
+
+.bulle[hidden],#cat-menu[hidden]{display:none}
+.bulle{scroll-margin-block:20px}   /* marge quand la page défile pour montrer la capsule */
