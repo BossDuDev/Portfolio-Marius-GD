@@ -497,7 +497,7 @@ function verifierHaut() {
   }
   b.classList.toggle("visible", voir);
 }
-const btnHaut = Object.assign(document.createElement("button"), { id: "haut", type: "button", textContent: "↑ remonter" });
+const btnHaut = Object.assign(document.createElement("button"), { id: "haut", type: "button", textContent: "↑" });
 btnHaut.setAttribute("aria-label", "Remonter en haut de la page");
 btnHaut.onclick = () => scrollTo({ top: 0, behavior: calme ? "auto" : "smooth" });
 document.body.append(btnHaut);
