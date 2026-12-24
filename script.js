@@ -485,6 +485,7 @@ function lireDuree(id) {
 /* ---------- bouton « remonter » : il apparaît quand on est descendu sous 2025 (2025 n'est plus visible) ---------- */
 const ANNEE_BOUTON_HAUT = 2024;   // à partir de cette année (ou plus ancienne), on propose de remonter
 function verifierHaut() {
+  document.getElementById("bas")?.classList.toggle("visible", scrollY < 40);   // flèche « descends » : seulement tout en haut
   const b = document.getElementById("haut");
   if (!b) return;
   const groupes = [...galerie.querySelectorAll(".groupe[data-annee]")];
@@ -536,3 +537,11 @@ if (cibleLien) {
     ouvrir(cibleLien, v);
   }, 60));
 }
+
+
+/* ---------- petite flèche en bas de l'écran, tout en haut de la page : elle invite à descendre ---------- */
+const btnBas = Object.assign(document.createElement("button"), { id: "bas", type: "button", textContent: "↓" });
+btnBas.setAttribute("aria-label", "Descendre voir les vidéos");
+btnBas.onclick = () => $(".selection").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
+document.body.append(btnBas);
+verifierHaut();
