@@ -63,7 +63,6 @@ Dans `index.html`, remplace `TON-PSEUDO` et `NOM-DU-DEPOT`.
 - Le bouton « remonter » apparaît sous l'année 2025 : réglable avec `ANNEE_BOUTON_HAUT` dans `script.js`.
 - Le stade des toiles se règle avec `PALIERS` dans `script.js` (une valeur par année d'écart, de 0 à 1).
 
-## Filtres par catégorie
-Les boutons sont créés tout seuls à partir du champ `categorie` de chaque projet (il faut au moins 2 catégories différentes).
-Pour qu'une vidéo apparaisse dans plusieurs filtres, sépare les catégories par une virgule : `categorie: "sortie, VFX"`.
-Majuscules et minuscules sont ignorées (`VFX` et `vfx` comptent pour la même catégorie).
+## Filtre par catégorie
+Un bouton « catégories » (à côté de « coups de cœur d'abord ») ouvre un menu avec une case par catégorie. On peut en cocher plusieurs : une vidéo s'affiche si elle a au moins une des catégories cochées. « reset » retire tous les filtres.
+Le menu se crée tout seul à partir du champ `categorie` des projets (au moins 2 catégories différentes). Pour qu'une vidéo apparaisse dans plusieurs catégories : `categorie: "sortie, VFX"`. Majuscules et minuscules sont ignorées.
