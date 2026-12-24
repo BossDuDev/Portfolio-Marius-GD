@@ -214,3 +214,10 @@ body{padding-bottom:0}
 #bas:hover,#bas:focus-visible{background:#11110f;color:#f3f0e4}
 @keyframes invite{50%{translate:0 6px}}
 @media(prefers-reduced-motion:reduce){#bas.visible{animation:none}}
+
+/* filtres par catégorie */
+#filtres{display:flex;flex-wrap:wrap;gap:8px;max-width:1400px;margin:-42px auto 46px}
+#filtres button{height:36px;padding:0 16px;border:1.5px solid #11110f;border-radius:999px;background:transparent;color:#11110f;font:600 .95rem/1 "Archivo Narrow","Arial Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+#filtres button small{margin-left:8px;font-size:.8rem;opacity:.6}
+#filtres button:hover{background:rgba(17,17,15,.12)}
+#filtres button[aria-pressed="true"]{background:#11110f;color:#f3f0e4}
