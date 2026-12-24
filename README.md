@@ -62,3 +62,8 @@ Dans `index.html`, remplace `TON-PSEUDO` et `NOM-DU-DEPOT`.
 - Une année sans vidéo entre la première et la dernière garde son titre, avec un petit texte. Le texte se change dans `script.js` (`MOT_VIDE`).
 - Le bouton « remonter » apparaît sous l'année 2025 : réglable avec `ANNEE_BOUTON_HAUT` dans `script.js`.
 - Le stade des toiles se règle avec `PALIERS` dans `script.js` (une valeur par année d'écart, de 0 à 1).
+
+## Filtres par catégorie
+Les boutons sont créés tout seuls à partir du champ `categorie` de chaque projet (il faut au moins 2 catégories différentes).
+Pour qu'une vidéo apparaisse dans plusieurs filtres, sépare les catégories par une virgule : `categorie: "sortie, VFX"`.
+Majuscules et minuscules sont ignorées (`VFX` et `vfx` comptent pour la même catégorie).
