@@ -99,6 +99,7 @@ valides.forEach(p => {
 });
 /* identifiant du lien de partage : l'ID YouTube, sinon le titre + la date (ou ton propre "id") */
 const slug = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+valides.forEach(p => { p.categorie ??= p["catégorie"]; });   // accepte aussi « catégorie » avec accent
 valides.forEach(p => { p.id = String(p.id || p.youtube || `${slug(p.titre)}-${p.date}`); });
 valides.sort((a, b) => b.date.localeCompare(a.date));
 // à la une : le projet marqué une: true (le plus récent s'il y en a plusieurs ou aucun)
@@ -164,18 +165,22 @@ if (vedette) $("#affiche").append(carte(vedette, valides.indexOf(vedette), true)
 /* catalogue : une rangée à part pour chaque année, favoris regroupés en tête sur demande */
 const estFavori = p => !!(p.favori || p.favorit);
 const cartes = new Map(valides.map((p, i) => [p, carte(p, i, false)]));
+let categorieActive = null;     // catégorie choisie dans les filtres (en minuscules), ou null pour tout afficher
+function listeCats(p) { return String(p.categorie || "").split(/[,;/]/).map(s => s.trim()).filter(Boolean); }
 const MOT_VIDE = "Pas de vidéo cette année… ou alors je n’assume pas de les mettre en public.";
 function afficher(favorisDabord) {
   stopApercu();
   if (!valides.length) return;
-  const groupes = [], favoris = valides.filter(estFavori);
+  const pool = categorieActive ? valides.filter(p => listeCats(p).some(c => c.toLowerCase() === categorieActive)) : valides;
+  if (!pool.length) return;
+  const groupes = [], favoris = pool.filter(estFavori);
   if (favorisDabord && favoris.length) groupes.push({ titre: "coups de cœur", liste: favoris });
   const an = p => Number(p.date.slice(0, 4));
-  const haut = Math.max(...valides.map(an)), bas = Math.min(...valides.map(an));
+  const haut = Math.max(...pool.map(an)), bas = Math.min(...pool.map(an));
   for (let a = haut; a >= bas; a--) {            // toutes les années entre la première et la dernière, même vides
-    const toutes = valides.filter(p => an(p) === a);
+    const toutes = pool.filter(p => an(p) === a);
     const liste = toutes.filter(p => !(favorisDabord && estFavori(p)));
-    if (!toutes.length || liste.length) groupes.push({ titre: String(a), annee: a, liste });
+    if ((!toutes.length && !categorieActive) || liste.length) groupes.push({ titre: String(a), annee: a, liste });
   }
   galerie.replaceChildren(...groupes.map(({ titre, annee, liste }) => {
     const g = document.createElement("section");
@@ -545,3 +550,30 @@ btnBas.setAttribute("aria-label", "Descendre voir les vidéos");
 btnBas.onclick = () => $(".selection").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
 document.body.append(btnBas);
 verifierHaut();
+
+
+/* ---------- filtre par catégorie : les boutons viennent des catégories écrites dans projets.js ---------- */
+const categories = new Map();
+valides.forEach(p => listeCats(p).forEach(c => {
+  const cle = c.toLowerCase();
+  if (!categories.has(cle)) categories.set(cle, { label: c, n: 0 });
+  categories.get(cle).n++;
+}));
+if (categories.size >= 2) {                       // inutile avec une seule catégorie
+  const barre = document.createElement("nav");
+  barre.id = "filtres";
+  barre.setAttribute("aria-label", "Filtrer par catégorie");
+  const boutons = [["tout", null, valides.length], ...[...categories].map(([cle, c]) => [c.label, cle, c.n])].map(([label, cle, n]) => {
+    const b = Object.assign(document.createElement("button"), { type: "button" });
+    b.append(label, Object.assign(document.createElement("small"), { textContent: n }));
+    b.setAttribute("aria-pressed", cle === null);
+    b.onclick = () => {
+      categorieActive = cle;
+      boutons.forEach(x => x.setAttribute("aria-pressed", x === b));
+      afficher($("#tri")?.getAttribute("aria-pressed") === "true");
+    };
+    return b;
+  });
+  barre.append(...boutons);
+  $(".selection").after(barre);
+}
