@@ -97,19 +97,33 @@ valides.forEach(p => {
   if (/shorts\//.test(lien)) p.vertical ??= true;
   p.youtube = lien.match(/(?:youtu\.be\/|shorts\/|embed\/|[?&]v=|^)([\w-]{11})/)?.[1] || lien;
 });
+/* identifiant du lien de partage : l'ID YouTube, sinon le titre + la date (ou ton propre "id") */
+const slug = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+valides.forEach(p => { p.id = String(p.id || p.youtube || `${slug(p.titre)}-${p.date}`); });
 valides.sort((a, b) => b.date.localeCompare(a.date));
 // à la une : le projet marqué une: true (le plus récent s'il y en a plusieurs ou aucun)
 const vedette = valides.find(p => p.une === true) || valides[0];
 if (vedette && vedette !== valides[0]) $(".fleche").textContent = "à voir ↓";
+/* Stade des toiles : 0 = propre, 1 = complètement oublié. Il dépend de l'ANNÉE civile de la vidéo.
+   Paliers selon l'écart avec l'année en cours : cette année, l'an dernier, il y a 2 ans, 3 ans (état final), 4 ans et plus.
+   Une vidéo de moins de 6 mois n'a jamais de toile. Ajuste les chiffres pour changer l'ambiance. */
+const PALIERS = [0.04, 0.14, 0.30, 0.88, 1];
+function stadeToiles(annees, ecart, date) {
+  if (annees < .5) return 0;
+  const palier = PALIERS[Math.min(ecart, PALIERS.length - 1)];
+  const mois = (Number(date.slice(5, 7)) - 1) / 12;        // janvier est un peu plus vieux que décembre
+  return Math.min(1, palier + .12 * (1 - mois));
+}
 function carte(p, i, enTete) {
   p.graine = [...p.titre].reduce((n, c) => n + c.charCodeAt(0), 1);
   const annees = (Date.now() - new Date(p.date)) / 31557600000;
-  const age = Math.max(0, Math.min(1, (annees - .5) / 2.5));   // toiles dès 6 mois, maximum à 3 ans
+  const ecart = new Date().getFullYear() - Number(p.date.slice(0, 4));   // 0 = cette année, 1 = l'an dernier...
+  const age = stadeToiles(annees, ecart, p.date);
 
   const teintes = ["#d6331f", "#e8b21e", "#2f7d5b", "#e2739b", "#3b63a8"];   // une couleur par année
   const el = document.createElement("article");
   el.className = p.favori || p.favorit ? "projet est-favori" : "projet";
-  el.style.cssText = `--r:${[0, 0, -1.3, 0, .6, 0, 0][i % 7]}deg;--teinte:${teintes[new Date(p.date).getFullYear() % 5]};--age:${age}`;
+  el.style.cssText = `--r:${[0, 0, -1.3, 0, .6, 0, 0][i % 7]}deg;--teinte:${teintes[new Date(p.date).getFullYear() % 5]};--age:${age};--vieux:${ecart >= 3 ? age : 0}`;   // --vieux : image jaunie seulement à partir de 2023
   el.innerHTML = `<button class="vignette"></button><div class="etiquette"><h2></h2><time datetime="${p.date}"></time><p></p></div>`;
   el.querySelector("h2").textContent = p.titre;
   el.querySelector("p").textContent = p.description || "";
@@ -119,7 +133,7 @@ function carte(p, i, enTete) {
   v.setAttribute("aria-label", "Lire " + p.titre);
   v.append(miniature(p));
   v.insertAdjacentHTML("beforeend", toiles(enTete ? 0 : age, p.graine));
-  if (enTete) el.style.setProperty("--age", 0);   // ni image jaunie
+  if (enTete) { el.style.setProperty("--age", 0); el.style.setProperty("--vieux", 0); }   // ni toile ni image jaunie
   v.projet = p;
   const badge = texte => v.insertAdjacentHTML("beforeend", '<span class="duree"></span>') ?? (v.lastElementChild.textContent = texte);
   if (p.duree) badge(p.duree);
@@ -134,14 +148,14 @@ function carte(p, i, enTete) {
   v.onpointerleave = stopApercu;
   const an = p.date.slice(0, 4);
   if (enTete) el.insertAdjacentHTML("afterbegin", `<p class="affiche-tete"><b>à l’affiche</b><span>vidéo n° ${valides.length - i}, ${an}</span></p>`);
-  if (annees >= 3 && !enTete) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
+  if (ecart >= 3 && !enTete) el.insertAdjacentHTML("beforeend", '<span class="note">ne pas regarder svp</span>');
   if (!enTete) {
     const groupe = (cote, liste) => {
       const l = liste.filter(([oui]) => oui);
       if (l.length) el.insertAdjacentHTML("beforeend", `<p class="marques ${cote}">${l.map(([, c, t]) => `<span class="${c}">${t}</span>`).join("")}</p>`);
     };
     groupe("gauche", [[p === vedette, "une", "vidéo à la une"]]);
-    groupe("droite", [[p.favori || p.favorit, "favori", "★ coup de cœur"], [p.first, "premiere", "mon premièr film (si on peux apeller ça un film)"], [p.nul, "nul", "nul"]]);
+    groupe("droite", [[p.favori || p.favorit, "favori", "★ coup de cœur"], [p.first, "premiere", "ma première vidéo"], [p.nul, "nul", "nul"]]);
     el.style.animationDelay = Math.min(i, 4) * 90 + "ms";
   }
   return el;
@@ -150,22 +164,29 @@ if (vedette) $("#affiche").append(carte(vedette, valides.indexOf(vedette), true)
 /* catalogue : une rangée à part pour chaque année, favoris regroupés en tête sur demande */
 const estFavori = p => !!(p.favori || p.favorit);
 const cartes = new Map(valides.map((p, i) => [p, carte(p, i, false)]));
+const MOT_VIDE = "Pas de vidéo cette année… ou alors je n’assume pas de les mettre en public.";
 function afficher(favorisDabord) {
   stopApercu();
-  const groupes = new Map();
-  if (favorisDabord) groupes.set("coups de cœur", valides.filter(estFavori));
-  valides.forEach(p => {
-    if (favorisDabord && estFavori(p)) return;
-    const an = p.date.slice(0, 4);
-    groupes.set(an, [...(groupes.get(an) || []), p]);
-  });
-  galerie.replaceChildren(...[...groupes].map(([titre, liste]) => {
+  if (!valides.length) return;
+  const groupes = [], favoris = valides.filter(estFavori);
+  if (favorisDabord && favoris.length) groupes.push({ titre: "coups de cœur", liste: favoris });
+  const an = p => Number(p.date.slice(0, 4));
+  const haut = Math.max(...valides.map(an)), bas = Math.min(...valides.map(an));
+  for (let a = haut; a >= bas; a--) {            // toutes les années entre la première et la dernière, même vides
+    const toutes = valides.filter(p => an(p) === a);
+    const liste = toutes.filter(p => !(favorisDabord && estFavori(p)));
+    if (!toutes.length || liste.length) groupes.push({ titre: String(a), annee: a, liste });
+  }
+  galerie.replaceChildren(...groupes.map(({ titre, annee, liste }) => {
     const g = document.createElement("section");
-    g.className = "groupe";
+    g.className = liste.length ? "groupe" : "groupe groupe-vide";
+    if (annee) g.dataset.annee = annee;
     g.innerHTML = `<h3 class="annee">${titre}</h3>`;
-    g.append(...liste.map(p => cartes.get(p)));
+    if (liste.length) g.append(...liste.map(p => cartes.get(p)));
+    else g.insertAdjacentHTML("beforeend", `<p class="vide">${MOT_VIDE}</p>`);
     return g;
   }));
+  verifierHaut();
 }
 
 const dates = valides.map(p => p.date.slice(0, 4)).sort();
@@ -459,3 +480,59 @@ function lireDuree(id) {
     });
   }
 })();
+
+
+/* ---------- bouton « remonter » : il apparaît quand on est descendu sous 2025 (2025 n'est plus visible) ---------- */
+const ANNEE_BOUTON_HAUT = 2024;   // à partir de cette année (ou plus ancienne), on propose de remonter
+function verifierHaut() {
+  const b = document.getElementById("haut");
+  if (!b) return;
+  const groupes = [...galerie.querySelectorAll(".groupe[data-annee]")];
+  const cible = groupes.find(g => Number(g.dataset.annee) <= ANNEE_BOUTON_HAUT);
+  let voir;
+  if (!cible) voir = scrollY > innerHeight * 2.5;     // pas d'année concernée : après quelques écrans
+  else {
+    const avant = groupes[groupes.indexOf(cible) - 1];
+    voir = avant ? avant.getBoundingClientRect().bottom <= 0 : cible.getBoundingClientRect().top <= 0;
+  }
+  b.classList.toggle("visible", voir);
+}
+const btnHaut = Object.assign(document.createElement("button"), { id: "haut", type: "button", textContent: "↑ remonter" });
+btnHaut.setAttribute("aria-label", "Remonter en haut de la page");
+btnHaut.onclick = () => scrollTo({ top: 0, behavior: calme ? "auto" : "smooth" });
+document.body.append(btnHaut);
+let attenteHaut = 0;
+addEventListener("scroll", () => { attenteHaut ||= requestAnimationFrame(() => { attenteHaut = 0; verifierHaut(); }); }, { passive: true });
+addEventListener("resize", verifierHaut);
+verifierHaut();
+
+/* ---------- partager : le lien rouvre le site directement sur la vidéo ---------- */
+const lienDe = p => new URL("?video=" + encodeURIComponent(p.id), location.href).href;
+const boutonPartage = Object.assign(document.createElement("button"), { type: "button", id: "partager", textContent: "partager" });
+boutonPartage.setAttribute("aria-label", "Partager cette vidéo");
+let retourPartage;
+boutonPartage.onclick = async () => {
+  if (!actif) return;
+  const p = actif.p, url = lienDe(p);
+  const dit = t => { boutonPartage.textContent = t; clearTimeout(retourPartage); retourPartage = setTimeout(() => boutonPartage.textContent = "partager", 2000); };
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {      // téléphone : menu de partage du système
+    try { await navigator.share({ title: p.titre, text: `${p.titre}, une vidéo de Marius Giraud Delaplace`, url }); }
+    catch (e) { if (e.name !== "AbortError") dit("partage impossible"); }
+    return;
+  }
+  try { await navigator.clipboard.writeText(url); dit("lien copié ✓"); } catch { dit("copie impossible"); }
+};
+dlg.append(boutonPartage);
+
+/* ---------- lien reçu (?video=...) : la vidéo s'ouvre toute seule à l'arrivée ---------- */
+const demandee = new URLSearchParams(location.search).get("video");
+const cibleLien = demandee && valides.find(p => p.id === demandee);
+if (cibleLien) {
+  document.documentElement.classList.add("lien-direct");        // pas d'animation d'arrivée : on ouvre tout de suite
+  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(() => {
+    history.replaceState(null, "", location.pathname + location.hash);    // adresse propre
+    const v = cartes.get(cibleLien).querySelector(".vignette");
+    v.scrollIntoView({ block: "center", behavior: "instant" });
+    ouvrir(cibleLien, v);
+  }, 60));
+}
