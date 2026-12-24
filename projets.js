@@ -14,7 +14,7 @@ const PROJETS = [
     titre: 'Remix du générique de la musique "Emoticon" de Yvnnis',
     date: "2026-10-05",
     description: "J’ai pris le clip de la musique (disponible sur YouTube) pour réagencer les plans, ajouter des effets, modifier la colorimétrie, etc.",
-    categorie: "remix",
+    categorie: "remix, VFX",
     miniature: "miniatures/emoticon.jpeg",
     favori: true,
     youtube: "D2UUetQ2AQ8"
@@ -54,7 +54,6 @@ const PROJETS = [
   {
     titre: 'Comparaison avec mon remix du clip "Emoticon"',
     description: "Le titre dit tout.",
-    categorie: "comparaison",
     youtube: "kPe947msqog",
     date: "2026-10-05",
     vertical: true
@@ -93,7 +92,7 @@ const PROJETS = [
     nul: true,
     first: true,
     youtube: "ikCJh7KFriw",
-    categorie: "film",
+    categorie: "film, VFX",
     miniature: "miniatures/spider-naze.png"
   },
   {
@@ -101,7 +100,7 @@ const PROJETS = [
     description: "Petit film de science-fiction. Le scénario n’est pas clair, les plans sont moches et la colorimétrie est horrible... Mais on remarquera tout de même le tracking 3D à 3:58.",
     date: "2024-06-25",
     nul: true,
-    categorie: "film",
+    categorie: "film, VFX",
     youtube: "y8a73T86VHk",
     miniature: "miniatures/tue moi si tu peux.png"
   },
@@ -123,7 +122,7 @@ const PROJETS = [
   {
     titre: "Animation de dessins",
     description: "J’ai animé des dessins dans DaVinci Resolve au rythme de la musique.",
-    categorie: "animation",
+    categorie: "animation, VFX",
     youtube: "EuFuSGCM2v4",
     vertical: true,
     favori: true,
